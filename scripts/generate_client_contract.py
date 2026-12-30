@@ -53,6 +53,8 @@ ADMIN_PATHS = (
     "/api/tasks/routing/unassigned", "/api/tasks/{task_id}/model-choice",
     "/api/actor-directory", "/api/operating-teams", "/api/operating-teams/{team_id}",
     "/api/operating-teams/transition",
+    # Elapsed delivery time of a task and an iteration, and the reports that add to it.
+    "/api/tasks/{task_id}/delivery-time", "/api/tasks/{task_id}/delivery-stages", "/api/iterations/{iteration_id}/delivery-time",
     # An iteration's saved and projected schedule, with each row's tasks and occupied days.
     "/api/iterations/{iteration_id}/gantt", "/api/iterations/{iteration_id}/schedule/preview",
     # Model cards: browse cards, import a batch, and retire a reviewed revision.

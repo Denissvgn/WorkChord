@@ -924,22 +924,14 @@
     },
     "src/components/tasks/TaskList.tsx": {
       "counts": [
-        3,
+        1,
         3
       ],
-      "fingerprint": "06704d69b6275498",
+      "fingerprint": "6585198cd74190d8",
       "calls": [
         {
           "kind": "query",
           "signature": "6f23e16347597bae"
-        },
-        {
-          "kind": "query",
-          "signature": "6cf15bc63b3c55d6"
-        },
-        {
-          "kind": "query",
-          "signature": "c1206692bdabfebe"
         },
         {
           "kind": "mutation",

@@ -8,6 +8,7 @@ import { LegacyRedirect } from '../navigation/LegacyRedirect';
 import type { IterationPlanningReadinessSummary, PlanCheckpoint } from '../types/iteration';
 import api from '../services/api';
 import PlanPage from './PlanPage';
+import i18n, { ensureLanguageResources } from '../i18n/i18n';
 import { memberIdentity } from '../test/identityFixtures';
 
 const services = vi.hoisted(() => ({
@@ -135,6 +136,20 @@ describe('Plan manages iterations', () => {
                 'Ada: 8.25 h', 'Builder agent: 4.25 h', 'Grace: 0 h']);
             expect(screen.queryByText(/Capacity rows changed after the close/)).toBeNull();
             expect(screen.queryByRole('button', { name: 'Close iteration' })).toBeNull();
+        });
+
+        it.each([
+            [12, 'Итерация закрыта 20 нояб. 2026 г.; с этой даты освобождено часов: 12.'],
+            [null, 'Итерация закрыта 20 нояб. 2026 г.; с этой даты ресурсы освобождены. Количество часов неизвестно из-за неполного календаря.'],
+        ])('writes one stop after the closing date in Russian, released hours %s', async (released_hours, sentence) => {
+            await ensureLanguageResources('ru');
+            await i18n.changeLanguage('ru');
+            services.iterations.getPlanningReadiness.mockResolvedValue({ ...summary(21), closure: {
+                can_manage: true, revision: 5, closed_on: '2026-11-20', released_hours, blocking_tasks: {},
+            } });
+            await renderPlan('/plan?project=2&iteration=21&step=iteration');
+            expect(await screen.findByText(sentence)).toBeVisible();
+            await i18n.changeLanguage('en');
         });
 
         it('says when the per-row breakdown no longer adds up to the recorded release', async () => {

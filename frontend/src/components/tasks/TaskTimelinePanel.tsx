@@ -54,6 +54,20 @@ const itemLabels: Record<string, string> = {
     'agent.recovery_released': 'surfaces.taskTimeline.events.agentReleased',
     'agent.retained_estimate': 'surfaces.taskTimeline.events.retainedEstimate',
     'agent.blocker': 'surfaces.taskTimeline.events.agentBlocker',
+    'delivery.stages_recorded': 'surfaces.taskTimeline.events.deliveryStages',
+};
+
+// Where recorded delivery times came from and how many: the server sends only these numbers.
+const deliveryStagesText = (payload: Record<string, unknown>): string => {
+    const number = (name: string) => (typeof payload[name] === 'number' ? payload[name] : 0);
+    const [count, voided] = [number('count'), number('voided')];
+    if (payload.origin === 'github') {
+        return count ? t('surfaces.taskTimeline.deliveryStages.github', { count }) : t('surfaces.taskTimeline.deliveryStages.githubNone');
+    }
+    return [
+        count ? t('surfaces.taskTimeline.deliveryStages.reported', { count }) : '',
+        voided ? t('surfaces.taskTimeline.deliveryStages.voided', { count: voided }) : '',
+    ].filter(Boolean).join(' ');
 };
 
 // The first readable sentence an agent event carries, in the order agents are told to write them.
@@ -61,6 +75,7 @@ const eventText = (payload: Record<string, unknown>, eventType?: string): string
     if (eventType === 'agent.retained_estimate' && typeof payload.remaining_hours === 'number' && typeof payload.run_id === 'number') {
         return t('agentDispatch.estimateEvent', { hours: formatDecimal(payload.remaining_hours, i18n.language, 2), run: payload.run_id });
     }
+    if (eventType === 'delivery.stages_recorded') return deliveryStagesText(payload);
     // An owner override's or a recorded acceptance's reason is its explanation; other events' reasons are not shown here.
     const fields = eventType === 'owner_acceptance_override' || eventType === 'closed_acceptance_recorded' ? ['reason'] : ['summary', 'blocker', 'message', 'completed', 'next_step'];
     for (const field of fields) {
@@ -490,8 +505,8 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
                                     )} />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <span className="text-sm font-medium text-content-primary truncate">{title}</span>
+                                    <div className="flex items-baseline justify-between gap-2">
+                                        <span className="min-w-0 break-words text-sm font-medium text-content-primary">{title}</span>
                                         <span className="text-wc-micro text-content-secondary shrink-0">
                                             {formatDateTime(item.timestamp)}
                                         </span>

@@ -76,12 +76,13 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [StopRequest](../entities/StopRequest.md) | 226 | — | Defer signals during resource bookkeeping and interrupt blocking startup waits. |
+| [StopRequest](../entities/StopRequest.md) | 257 | — | Defer signals during resource bookkeeping and interrupt blocking startup waits. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `reserved_ports` | `(value: str) -> set[int]` | — | The ports of a comma-separated list; none when the value is blank. Anything else is a ``ValueError``. |
 | `find_uv` | `() -> Optional[str]` | — | The uv executable on PATH or beside this interpreter, or None. |
 | `backend_command` | `(script: str, arguments: list[str]) -> list[str]` | — | The command that runs this script in the backend project's environment. |
 | `reexec_in_backend_environment` | `(arguments: list[str], environ: Optional[dict] = None, execv = os.execv, dependencies_present: Optional[bool] = None) -> None` | — | Run again through uv in the backend environment when the backend dependencies are missing. |
@@ -90,7 +91,8 @@ flowchart LR
 | `local_admin_code_command` | `() -> list[str]` | — | — |
 | `local_admin_code_shell_command` | `(environment: dict, cwd: Path) -> str` | — | The command to copy into a terminal, with an isolated environment. |
 | `issue_local_admin_code` | `(environment: dict, cwd: Path, *, stop: Optional['StopRequest'] = None) -> tuple[str, datetime]` | — | Issue a code with the server's own command and return it with its expiry. |
-| `admin_code_instructions` | `(code: str, expires: datetime, browser_address: Optional[str], environment: dict, cwd: Path) -> str` | — | What the start command prints about the code: the code, its expiry, where it goes and how to get another. |
+| `own_frontend_instructions` | `(api_address: str, frontend_address: str, frontend_port: int) -> str` | — | What a backend-only start prints: the address above serves no pages, and how to start a frontend for it. |
+| `admin_code_instructions` | `(code: str, expires: datetime, browser_address: str, environment: dict, cwd: Path) -> str` | — | What the start command prints about the code: the code, its expiry, where it goes and how to get another. |
 | `credentials_directory` | `(data_dir: Path) -> Path` | — | The folder that receives one-time agent keys: owner-only, whatever the process mask or the parent's mode. |
 | `run_directory` | `(data_dir: Path) -> Path` | — | Where backend processes run: settings read ``.env`` from the working directory, and this one has none. |
 | `reserve_ports` | `(ports: dict[str, int], reservations: ExitStack) -> dict[str, socket.socket]` | — | Hold both loopback families and give the children the IPv4 sockets to listen on. |

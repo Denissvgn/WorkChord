@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -34,9 +35,13 @@ from app.schemas.agent_routing import (
     AgentRoutingPreviewCreate,
     TaskRoutingAssessmentCommand,
 )
-from scripts import build_agent_skills
-from app.schemas.execution_usage import ExecutionUsageWrite
-from app.schemas.task_model_choice import SetTaskModel
+
+# CI puts only backend/ on the path, and the order of collection must not decide what imports.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from scripts import build_agent_skills  # noqa: E402
+from app.schemas.execution_usage import ExecutionUsageWrite  # noqa: E402
+from app.schemas.task_model_choice import SetTaskModel  # noqa: E402
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]

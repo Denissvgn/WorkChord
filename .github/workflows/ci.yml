@@ -70,6 +70,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The check plan compares the tested commit with its first parent.
+          fetch-depth: 2
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12.13'
@@ -237,6 +240,26 @@ jobs:
         timeout-minutes: 2
         run: |
           .venv/bin/python scripts/ci/check_postgresql_documentation.py
+      # The plan only reports. A plan that cannot be built is a warning and never fails this job.
+      - name: Write the check plan
+        timeout-minutes: 4
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          plan=/tmp/workchord-qualification-contracts/check-plan.json
+          mkdir -p "$(dirname "$plan")"
+          text="$(mktemp)"
+          # perl ends the command after 180 seconds. Its output goes to a file, so that no child can hold the step.
+          if perl -e 'alarm shift; exec @ARGV or die' 180 .venv/bin/python scripts/ci/check_plan.py plan \
+              --base "$BASE_SHA" --candidate "$HEAD_SHA" --event "$EVENT_NAME" --output "$plan.new" > "$text" 2>&1; then
+            mv "$plan.new" "$plan"
+            tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}" < "$text"
+          else
+            rm -f "$plan.new"
+            echo "::warning::No check plan within 180 seconds: $(tail -n 1 "$text")"
+          fi
       - name: Upload the qualification harness contracts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -433,12 +456,20 @@ jobs:
         run: |
           [[ "$SHARDS" == success && "$HEAVY" =~ ^[0-9a-f]{64}$ && "$HEAVY" == "$REST" ]]
 
+  # The unit tests are split into three parts on three machines; each part also does one other step.
   frontend:
-    name: Frontend checks
+    name: Frontend checks (${{ matrix.part }} of 3)
     needs: changes
     if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {part: 1, also: lint}
+          - {part: 2, also: build}
+          - {part: 3, also: node-tests}
     steps:
       - name: Reserve cleanup and artifact time
         env:
@@ -463,13 +494,14 @@ jobs:
       - name: Run frontend checks
         run: >-
           python scripts/ci/run_disposable_checks.py --scope frontend
+          --test-part ${{ matrix.part }}/3 --also ${{ matrix.also }}
           --timeout-seconds 900 --output /tmp/workchord-frontend-results
       - name: Upload frontend results and durations
         if: always()
         timeout-minutes: 2
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: frontend-${{ github.sha }}
+          name: frontend-part-${{ matrix.part }}-${{ github.sha }}
           path: /tmp/workchord-frontend-results
           if-no-files-found: error
           retention-days: 14

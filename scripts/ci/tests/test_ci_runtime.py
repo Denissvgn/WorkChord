@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import platform
 import signal
 import subprocess
 import sys
@@ -37,6 +38,7 @@ class CommandLifecycle(unittest.TestCase):
             receipt = json.loads((output / 'receipt.json').read_text())
             self.assertEqual(run.exit_code, 0)
             self.assertEqual(receipt['status'], 'passed')
+            self.assertEqual((receipt['system'], receipt['machine']), (platform.system(), platform.machine()))
             self.assertEqual(receipt['commands'][0]['status'], 'passed')
             self.assertGreater(receipt['commands'][0]['duration_seconds'], 0)
             self.assertIn('live output', (output / 'inspect.log').read_text())

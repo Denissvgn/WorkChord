@@ -12,6 +12,7 @@ import { paginationEN } from './pagination';
 import { timeEntriesEN } from './timeEntries';
 import { teamworkEnglish } from './teamwork.en';
 import { triageViewsEnglish } from './triageViews.en';
+import { taskLabelsEnglish } from './taskLabels.en';
 import { quotaAdminEnglish } from './quotaAdmin.en';
 import { landingEnglish } from './landing.en';
 // Advice that several team request failures share: each works with and without sign-in and keeps what was typed.
@@ -159,6 +160,7 @@ export const englishResources = {
 
             teamwork: teamworkEnglish,
             triageViews: triageViewsEnglish,
+            taskLabels: taskLabelsEnglish,
             quotaAdmin: quotaAdminEnglish,
             operatingTeams: operatingTeamsEnglish,
             landing: landingEnglish,
@@ -5953,7 +5955,14 @@ export const englishResources = {
                         closedAcceptanceRecorded: "Acceptance recorded for closed work",
                         ownerApprovalRecorded: "Owner approval recorded",
                         startedOnAcceptedPrerequisites: "Started on prerequisites accepted and awaiting merge",
+                        deliveryStages: "Delivery times updated",
                         agentProgress: "Progress", agentCheckpoint: "Checkpoint", agentReleased: "Execution released", retainedEstimate: "Remaining work reviewed", agentBlocker: "Blocker reported",
+                    },
+                    deliveryStages: {
+                        github_one: "Read from GitHub: {{count}} new record.", github_other: "Read from GitHub: {{count}} new records.",
+                        githubNone: "Read from GitHub: no new records.",
+                        reported_one: "Reported: {{count}} entry.", reported_other: "Reported: {{count}} entries.",
+                        voided_one: "{{count}} reported entry no longer counts.", voided_other: "{{count}} reported entries no longer count.",
                     },
                 },
                 templateLabels: {

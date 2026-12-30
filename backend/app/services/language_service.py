@@ -467,25 +467,132 @@ def invalid_status_transition_message(old_status: str, new_status: str, language
     )
 
 
-def task_requires_schedule_message(language: LanguageCode = "en", blockers: list[dict] | None = None) -> str:
-    """Return the transition error shown when a planned task lacks scheduled dates.
-
-    ``blockers`` lists why Auto-Schedule would currently be refused (``{"code", "message", ...}``); when
-    present the text names them instead of recommending a step that would be refused.
-    """
-    if not blockers:
-        return localized(
-            language,
-            "Task cannot be transitioned until execution dates are scheduled. Run Auto-Schedule.",
-            "Задача не может быть переведена пока не спланированы сроки исполнения. Выполните Auto-Schedule.",
-        )
-    reasons_en = "; ".join(_schedule_blocker_text(item, "en") for item in blockers)
-    reasons_ru = "; ".join(_schedule_blocker_text(item, "ru") for item in blockers)
+def closed_iteration_schedule_message(language: LanguageCode = "en") -> str:
+    """The refusal of a start in a closed iteration, where nothing can be scheduled any more."""
+    reason_en = _schedule_blocker_text({"code": "iteration_closed"}, "en")
+    reason_ru = _schedule_blocker_text({"code": "iteration_closed"}, "ru")
     return localized(
         language,
-        f"Task cannot be transitioned until execution dates are scheduled. Auto-Schedule is currently refused: {reasons_en}",
-        f"Задача не может быть переведена пока не спланированы сроки исполнения. Auto-Schedule сейчас отклоняется: {reasons_ru}",
+        f"Task cannot be transitioned until execution dates are scheduled. Auto-Schedule is currently refused: {reason_en}",
+        f"Задача не может быть переведена пока не спланированы сроки исполнения. Auto-Schedule сейчас отклоняется: {reason_ru}",
     )
+
+
+def closed_iteration_next_step(language: LanguageCode = "en") -> str:
+    """What to do about an unscheduled prerequisite that sits in a closed iteration."""
+    return localized(
+        language,
+        "Its iteration is closed. Schedule this work in an open iteration, or remove the dependency on this task.",
+        "Её итерация закрыта. Запланируйте эту работу в открытой итерации или уберите зависимость от этой задачи.",
+    )
+
+
+def backlog_schedule_message(language: LanguageCode = "en", *, refused: bool, may_edit: bool) -> str:
+    """What to do about work that is in no iteration; ``refused`` leads with why the start did not happen."""
+    if may_edit:
+        step = localized(
+            language,
+            "Add it to an iteration, then have that iteration's schedule calculated and applied (Plan, Schedule).",
+            "Добавьте её в итерацию; затем нужно рассчитать и применить расписание этой итерации "
+            "(страница «План», раздел «Расписание»).",
+        )
+    else:
+        step = localized(
+            language,
+            "Ask someone who can edit the task's project to add it to an iteration, then have that iteration's "
+            "schedule calculated and applied.",
+            "Попросите того, кто может редактировать проект задачи, добавить её в итерацию; затем нужно рассчитать "
+            "и применить расписание этой итерации.",
+        )
+    if not refused:
+        return step
+    lead = localized(
+        language,
+        "Not started: this task is in no iteration, so no schedule includes it.",
+        "Задача не начата: она не входит ни в одну итерацию, поэтому расписание её не учитывает.",
+    )
+    return f"{lead} {step}"
+
+
+def schedule_next_step_message(
+    language: LanguageCode = "en", *, refused: bool, may_edit: bool, may_schedule: bool,
+    missing_estimate: bool = False, missing_assignee: bool = False, blockers: list[dict] | None = None,
+    rebaseline: bool = False,
+) -> str:
+    """What to do about a task in an open iteration that lacks a scheduled date.
+
+    ``refused`` leads with why the start did not happen. ``may_edit`` is the right to complete the task's
+    estimate and assignee, ``may_schedule`` the right to calculate and apply its iteration's schedule.
+    ``blockers`` are the findings that keep Plan from applying the schedule now. ``rebaseline`` adds when
+    Plan asks for a rebaseline reason; the caller sets it only where that can happen.
+    """
+    ru = normalize_language(language) == "ru"
+    sentences = []
+    if refused:
+        sentences.append("Задача не начата: у неё нет запланированной даты начала или окончания." if ru
+                         else "Not started: this task lacks a scheduled start or end date.")
+    if blockers:
+        reasons = "; ".join(_schedule_blocker_text(item, "ru" if ru else "en") for item in blockers)
+        sentences.append(f"Применить расписание на странице «План» сейчас нельзя: {reasons}" if ru
+                         else f"Applying the schedule on Plan is refused now: {reasons}")
+        if may_schedule:
+            sentences.append("Сначала устраните это." if ru else "Resolve this first.")
+    if may_edit and (missing_estimate or missing_assignee):
+        after_resolving = bool(blockers) and may_schedule
+        opening = ("Также" if after_resolving else "Сначала") if ru else ("Also" if after_resolving else "First")
+        if missing_estimate and missing_assignee:
+            sentences.append(
+                f"{opening} укажите положительную оценку трудозатрат и назначьте исполнителя из строк мощности этой "
+                "итерации: без этого расписание не назначит дат." if ru else
+                f"{opening} give it a positive effort estimate and assign it to a capacity row in its iteration; "
+                "without both the schedule sets no dates.")
+        elif missing_estimate:
+            sentences.append(
+                f"{opening} укажите положительную оценку трудозатрат: без неё расписание не назначит дат." if ru else
+                f"{opening} give it a positive effort estimate; without one the schedule sets no dates.")
+        else:
+            sentences.append(
+                f"{opening} назначьте исполнителя из строк мощности этой итерации: без него расписание не назначит дат."
+                if ru else
+                f"{opening} assign it to a capacity row in its iteration; without that the schedule sets no dates.")
+    if may_schedule:
+        sentences.append(
+            "Рассчитайте расписание итерации этой задачи, проверьте показанные даты или причины их отсутствия и "
+            "примените его (страница «План», раздел «Расписание»)." if ru else
+            "Calculate the schedule of the task's iteration, check the dates or reasons it shows, then apply it "
+            "(Plan, Schedule).")
+    else:
+        steps = []
+        if not may_edit and missing_estimate:
+            steps.append("указать положительную оценку трудозатрат" if ru else "add a positive effort estimate")
+        if not may_edit and missing_assignee:
+            steps.append("назначить исполнителя из строк мощности этой итерации" if ru
+                         else "assign it to a capacity row in that iteration")
+        if blockers:
+            steps.append("устранить это" if ru else "resolve this")
+        if steps:
+            joined = steps[-1] if len(steps) == 1 else \
+                f"{', '.join(steps[:-1])} {'и' if ru else 'and'} {steps[-1]}"
+            sentences.append(
+                "Попросите того, кто может редактировать все проекты в итерации этой задачи, "
+                f"{joined}, а затем рассчитать и применить расписание итерации." if ru else
+                "Ask someone who can edit every project in the task's iteration to "
+                f"{joined}, then calculate and apply the iteration's schedule.")
+        else:
+            sentences.append(
+                "Попросите того, кто может редактировать все проекты в итерации этой задачи, рассчитать и применить "
+                "расписание итерации." if ru else
+                "Ask someone who can edit every project in the task's iteration to calculate and apply the "
+                "iteration's schedule.")
+    if rebaseline:
+        sentences.append(
+            "Если новые даты добавят на какой-то день обязательства сверх мощности исполнителя, «План» попросит "
+            "причину пересмотра базового плана. С ней зафиксированные задачи этой итерации получат новые даты. "
+            "Мощности она не добавляет, поэтому применение всё равно могут отклонить." if ru else
+            "If the new dates add commitments beyond someone's capacity on a day, Plan asks for a rebaseline reason. "
+            "It lets this iteration's committed tasks take their new dates. It adds no capacity, so applying can "
+            "still be refused.")
+    return " ".join(sentences)
 
 
 _SCHEDULE_BLOCKER_TEXT = {

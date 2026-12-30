@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2735,
-      "flows": 806,
+      "entities": 2749,
+      "flows": 808,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1789,
+      "modules": 1809,
       "workflows": 430
     },
     "dependency_architecture": 2,
-    "total": 5779
+    "total": 5815
   },
   "dependency_pages": {
     "count": 2,
@@ -65157,7 +65157,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 210,
+              "line": 248,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -65165,7 +65165,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 213,
+              "line": 251,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -65173,7 +65173,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 143,
+              "line": 181,
               "step": "run_helpers",
               "step_index": 2,
               "target": "print"
@@ -65181,7 +65181,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 146,
+              "line": 184,
               "step": "run_helpers",
               "step_index": 2,
               "target": "print"
@@ -65190,25 +65190,25 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 141,
+              "line": 179,
               "step": "run_helpers",
               "target": "unittest.defaultTestLoader.discover"
             },
             {
               "kind": "unresolved_call",
-              "line": 142,
+              "line": 180,
               "step": "run_helpers",
               "target": "suite.countTestCases"
             },
             {
               "kind": "unresolved_call",
-              "line": 145,
+              "line": 183,
               "step": "run_helpers",
               "target": "unittest.TextTestRunner(verbosity=2, resultclass=HelperTestResult).run"
             },
             {
               "kind": "external_call",
-              "line": 145,
+              "line": 183,
               "step": "run_helpers",
               "target": "unittest.TextTestRunner"
             },
@@ -65228,7 +65228,7 @@
           "modules_touched": [
             "scripts/ci/run_backend_checks.py"
           ],
-          "step_count": 97,
+          "step_count": 117,
           "truncated": false
         }
       },
@@ -65249,23 +65249,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 170,
-              "step": "main",
-              "step_index": 1,
-              "target": "run.cleanups.append"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 171,
-              "step": "main",
-              "step_index": 1,
-              "target": "run.validators.append"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 194,
+              "line": 282,
               "step": "main",
               "step_index": 1,
               "target": "run.finalizers.append"
@@ -65273,7 +65257,31 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 206,
+              "line": 289,
+              "step": "main",
+              "step_index": 1,
+              "target": "run.cleanups.append"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 290,
+              "step": "main",
+              "step_index": 1,
+              "target": "run.validators.append"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 313,
+              "step": "main",
+              "step_index": 1,
+              "target": "run.finalizers.append"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 325,
               "step": "main",
               "step_index": 1,
               "target": "run.validators.append"
@@ -65281,7 +65289,7 @@
             {
               "confidence": "unknown",
               "kind": "filesystem_write",
-              "line": 209,
+              "line": 328,
               "step": "main",
               "step_index": 1,
               "target": "shutil.copytree"
@@ -65289,7 +65297,7 @@
             {
               "confidence": "unknown",
               "kind": "filesystem_write",
-              "line": 216,
+              "line": 335,
               "step": "main",
               "step_index": 1,
               "target": "shutil.copyfile"
@@ -65297,15 +65305,7 @@
             {
               "confidence": "unknown",
               "kind": "filesystem_write",
-              "line": 232,
-              "step": "main",
-              "step_index": 1,
-              "target": "shutil.copyfile"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "filesystem_write",
-              "line": 234,
+              "line": 349,
               "step": "main",
               "step_index": 1,
               "target": "shutil.copyfile"
@@ -65314,61 +65314,61 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 121,
+              "line": 224,
               "step": "parse_args",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 122,
+              "line": 225,
               "step": "parse_args",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 123,
+              "line": 226,
               "step": "parse_args",
               "target": "parser.add_mutually_exclusive_group"
             },
             {
               "kind": "unresolved_call",
-              "line": 124,
+              "line": 227,
               "step": "parse_args",
               "target": "mode.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 125,
+              "line": 228,
               "step": "parse_args",
               "target": "mode.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 126,
+              "line": 229,
               "step": "parse_args",
               "target": "mode.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 127,
+              "line": 230,
               "step": "parse_args",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 128,
+              "line": 231,
               "step": "parse_args",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 129,
+              "line": 232,
               "step": "parse_args",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 130,
+              "line": 233,
               "step": "parse_args",
               "target": "parser.add_argument"
             },
@@ -65388,7 +65388,7 @@
           "modules_touched": [
             "scripts/ci/run_disposable_checks.py"
           ],
-          "step_count": 118,
+          "step_count": 211,
           "truncated": false
         }
       },
@@ -66684,73 +66684,72 @@
       },
       "evidence": {
         "data_flow": {
-          "boundary_effects": [],
+          "boundary_effects": [
+            {
+              "confidence": "unknown",
+              "kind": "environment_read",
+              "line": 423,
+              "step": "main",
+              "step_index": 1,
+              "target": "os.environ.get"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 69,
+              "step": "reserved_ports",
+              "step_index": 9,
+              "target": "ports.add"
+            }
+          ],
           "gaps": [
             {
               "kind": "external_call",
-              "line": 383,
+              "line": 414,
               "step": "main",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "external_call",
-              "line": 383,
+              "line": 414,
               "step": "main",
               "target": "__doc__.splitlines"
             },
             {
               "kind": "unresolved_call",
-              "line": 384,
+              "line": 415,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 385,
+              "line": 416,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 386,
+              "line": 418,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 387,
+              "line": 419,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 388,
+              "line": 420,
               "step": "main",
               "target": "parser.parse_args"
             },
             {
               "kind": "unresolved_call",
-              "line": 394,
-              "step": "main",
-              "target": "parser.error"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 395,
-              "step": "main",
-              "target": "ports.items"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 397,
-              "step": "main",
-              "target": "parser.error"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 399,
-              "step": "main",
-              "target": "parser.error"
+              "line": 62,
+              "step": "reserved_ports",
+              "target": "value.strip"
             },
             {
               "kind": "step_limit",
@@ -66768,7 +66767,7 @@
           "modules_touched": [
             "scripts/demo/start_demo_workspace.py"
           ],
-          "step_count": 187,
+          "step_count": 207,
           "truncated": false
         }
       },
@@ -66954,6 +66953,76 @@
       "category": "process",
       "detector": "builtin",
       "entry_point": {
+        "label": "test_frontend_parts",
+        "source_path": "scripts/ci/tests/test_frontend_parts.py",
+        "symbol": "__main__"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 463,
+              "step": "__main__",
+              "target": "unittest.main"
+            }
+          ],
+          "generated": true,
+          "step_count": 2,
+          "transfer_count": 1,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "scripts/ci/tests/test_frontend_parts.py"
+          ],
+          "step_count": 2,
+          "truncated": false
+        }
+      },
+      "id": "process-test_frontend_parts",
+      "language": "python"
+    },
+    {
+      "category": "process",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "test_lane_guide",
+        "source_path": "scripts/ci/tests/test_lane_guide.py",
+        "symbol": "__main__"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 249,
+              "step": "__main__",
+              "target": "unittest.main"
+            }
+          ],
+          "generated": true,
+          "step_count": 2,
+          "transfer_count": 1,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "scripts/ci/tests/test_lane_guide.py"
+          ],
+          "step_count": 2,
+          "truncated": false
+        }
+      },
+      "id": "process-test_lane_guide",
+      "language": "python"
+    },
+    {
+      "category": "process",
+      "detector": "builtin",
+      "entry_point": {
         "label": "test_lane_report",
         "source_path": "scripts/ci/tests/test_lane_report.py",
         "symbol": "__main__"
@@ -66999,7 +67068,7 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 490,
+              "line": 512,
               "step": "__main__",
               "target": "unittest.main"
             }
@@ -68047,6 +68116,7 @@
         "entities/AndroidArtifacts.md",
         "entities/AnnualCalendarFields_Props.md",
         "entities/AnnualCalendars.md",
+        "entities/Answer.md",
         "entities/ApiContract.md",
         "entities/ApiErrorKind.md",
         "entities/ApiErrorShape.md",
@@ -68296,6 +68366,7 @@
         "entities/DateChipProps.md",
         "entities/DatedAvailability.md",
         "entities/DatedIteration.md",
+        "entities/DatedTextReport.md",
         "entities/DateInput.md",
         "entities/DateListProps.md",
         "entities/DateMoveBooking.md",
@@ -68644,10 +68715,12 @@
         "entities/LabelGroupListParams.md",
         "entities/LabelGroupResponse.md",
         "entities/LabelListParams.md",
+        "entities/LabelLookupNoticeProps.md",
         "entities/LabelOption.md",
         "entities/LabelResponse.md",
         "entities/LabelSelectorProps.md",
         "entities/LabelService.md",
+        "entities/LaneGuideTests.md",
         "entities/LaneReport.md",
         "entities/Lang.md",
         "entities/language_service_AILanguageMode.md",
@@ -68680,8 +68753,8 @@
         "entities/LocalProfileChoice.md",
         "entities/Locate.md",
         "entities/LockedAcceptanceObject.md",
+        "entities/Lookup.md",
         "entities/Lookups.md",
-        "entities/Machine.md",
         "entities/MaintenanceModeError.md",
         "entities/MaintenanceOwnerAcknowledgement.md",
         "entities/MaintenanceWindow.md",
@@ -68941,6 +69014,7 @@
         "entities/ParsedTask.md",
         "entities/ParsedTeamMember.md",
         "entities/PartialWorkScope.md",
+        "entities/Parts.md",
         "entities/PassAnswers.md",
         "entities/PathRules.md",
         "entities/Pause.md",
@@ -69043,6 +69117,7 @@
         "entities/ProfileReadPause.md",
         "entities/ProfileSupplierQuota.md",
         "entities/ProgramDecision.md",
+        "entities/ProgressReporter.md",
         "entities/ProgressWrite.md",
         "entities/ProjectAccessNotice.md",
         "entities/ProjectAccessNoticeMiddleware.md",
@@ -69185,6 +69260,7 @@
         "entities/RenderWithDataRouterOptions.md",
         "entities/RenderWithProvidersOptions.md",
         "entities/ReorderVariables.md",
+        "entities/Replaced.md",
         "entities/ReplacementAcceptance.md",
         "entities/ReplacementCandidate.md",
         "entities/ReplacementContributor.md",
@@ -69195,6 +69271,7 @@
         "entities/ReplacementTask.md",
         "entities/Replay.md",
         "entities/ReplicaMembershipObservation.md",
+        "entities/Reporter.md",
         "entities/Repository.md",
         "entities/RepositoryCase.md",
         "entities/Request.md",
@@ -69756,6 +69833,7 @@
         "entities/StopMode.md",
         "entities/StoppedState.md",
         "entities/StopRequest.md",
+        "entities/Stops.md",
         "entities/StrictBundleModel.md",
         "entities/StrictContractModel.md",
         "entities/SubmissionPacketRequired.md",
@@ -69917,6 +69995,7 @@
         "entities/TaskImproveDescriptionResponse.md",
         "entities/TaskItemContentProps.md",
         "entities/TaskItemProps.md",
+        "entities/TaskLabelNoticeProps.md",
         "entities/TaskList_SortKey.md",
         "entities/TaskListOption.md",
         "entities/TaskListProps.md",
@@ -70049,6 +70128,7 @@
         "entities/test_agent_routing_wave6_qualification_Candidate.md",
         "entities/test_early_signal_WorkflowStep.md",
         "entities/test_iteration_delivery_Authority.md",
+        "entities/test_iteration_delivery_Machine.md",
         "entities/test_iteration_dispatch_Host.md",
         "entities/test_iteration_limits_Server.md",
         "entities/test_iteration_publish_FakeProvider.md",
@@ -70057,6 +70137,7 @@
         "entities/test_iteration_release_Server.md",
         "entities/test_iteration_release_target_Killed.md",
         "entities/test_iteration_release_World.md",
+        "entities/test_lane_guide_Machine.md",
         "entities/test_live_attempt_updates_Attempt.md",
         "entities/test_llm_service_FakeProvider.md",
         "entities/test_model_command_audit_Stop.md",
@@ -70445,6 +70526,7 @@
         "entities/WaitLoop.md",
         "entities/Waits.md",
         "entities/WaitState.md",
+        "entities/Warnings.md",
         "entities/WebIntakeConfigurationError.md",
         "entities/WebIntakeForm.md",
         "entities/WebIntakeRateLimiter.md",
@@ -70475,6 +70557,7 @@
         "entities/WorkflowGuideKey.md",
         "entities/WorkflowJob.md",
         "entities/WorkflowProps.md",
+        "entities/WorkflowShape.md",
         "entities/workflowVocabulary.test_Localized.md",
         "entities/workflowVocabulary.test_Vocabulary.md",
         "entities/workflowVocabulary.test_WorkflowStep.md",
@@ -71301,6 +71384,8 @@
         "flows/process-test_classify_change_scope.md",
         "flows/process-test_early_signal.md",
         "flows/process-test_frontend_outside_reads.md",
+        "flows/process-test_frontend_parts.md",
+        "flows/process-test_lane_guide.md",
         "flows/process-test_lane_report.md",
         "flows/process-test_native_runtimes.md",
         "flows/process-test_select_backend_tests.md",
@@ -71644,6 +71729,7 @@
         "modules/database_migration_manifest.md",
         "modules/database_runtime.md",
         "modules/database_shards.md",
+        "modules/datedText.md",
         "modules/dateLocale.md",
         "modules/DefinitionReasonsChip.md",
         "modules/DefinitionReasonsChip.test.md",
@@ -71852,8 +71938,12 @@
         "modules/KanbanStoppedLane.md",
         "modules/label_service.md",
         "modules/LabelChip.md",
+        "modules/labelLookupFixtures.md",
+        "modules/LabelLookupNotice.md",
+        "modules/labelLookups.md",
         "modules/labels.md",
         "modules/LabelSelector.md",
+        "modules/LabelSelector.test.md",
         "modules/labelService.md",
         "modules/landing.en.md",
         "modules/landing.ru.md",
@@ -72092,6 +72182,7 @@
         "modules/postgres_runtime.md",
         "modules/postgresql___init__.md",
         "modules/postgresql_migrations_env.md",
+        "modules/postgresql_usage.md",
         "modules/PostUpdateDrawer.md",
         "modules/preflight.md",
         "modules/preloaded_cli.md",
@@ -72252,6 +72343,7 @@
         "modules/RuntimeConfigSettings.test.md",
         "modules/RuntimeIdentity.md",
         "modules/runtimeOfMember.test.md",
+        "modules/russianDatePunctuation.test.md",
         "modules/russianNames.test.md",
         "modules/safeUrl.md",
         "modules/sampleProject.fixture.md",
@@ -72499,6 +72591,10 @@
         "modules/TaskForm.test.md",
         "modules/TaskFormSections.test.md",
         "modules/TaskHeldAcceptance.md",
+        "modules/TaskLabelNotice.md",
+        "modules/taskLabels.en.md",
+        "modules/taskLabels.ru.md",
+        "modules/TaskList.labels.test.md",
         "modules/TaskList.md",
         "modules/TaskList.test.md",
         "modules/TaskMergeDialog.md",
@@ -72540,6 +72636,7 @@
         "modules/taskServiceMock.md",
         "modules/taskServiceMock.test.md",
         "modules/TasksPage.board.test.md",
+        "modules/TasksPage.labels.test.md",
         "modules/TasksPage.md",
         "modules/TasksPage.pipeline.test.md",
         "modules/TasksPage.test.md",
@@ -72707,6 +72804,7 @@
         "modules/test_execution_usage.md",
         "modules/test_execution_working_dates.md",
         "modules/test_frontend_outside_reads.md",
+        "modules/test_frontend_parts.md",
         "modules/test_gantt_iteration_project.md",
         "modules/test_github_closure_concurrency.md",
         "modules/test_github_reads_configuration.md",
@@ -72743,6 +72841,7 @@
         "modules/test_iteration_wake_server.md",
         "modules/test_iteration_watch.md",
         "modules/test_lan_gateway_configuration.md",
+        "modules/test_lane_guide.md",
         "modules/test_lane_report.md",
         "modules/test_live_attempt_updates.md",
         "modules/test_llm_service.md",
@@ -72805,6 +72904,7 @@
         "modules/test_postgresql_lifecycle.md",
         "modules/test_postgresql_migrations.md",
         "modules/test_postgresql_transfer.md",
+        "modules/test_postgresql_usage.md",
         "modules/test_postponed_out_of_scheduling.md",
         "modules/test_postponement_agent_tools.md",
         "modules/test_principal_roles_listing.md",
@@ -72955,8 +73055,10 @@
         "modules/test_work_delivery_links.md",
         "modules/test_work_package_service.md",
         "modules/test_workflow_vocabulary.md",
+        "modules/test_working_day_guard.md",
         "modules/test_workspace_admin_authority.md",
         "modules/test_workspace_admin_grant_migration.md",
+        "modules/tests___init__.md",
         "modules/text_similarity.md",
         "modules/Textarea.md",
         "modules/themeStore.md",
@@ -73069,6 +73171,7 @@
         "modules/useStaffingRoster.md",
         "modules/useTaskAssigneeDisplay.md",
         "modules/useTaskDeliveryFacts.md",
+        "modules/useTaskLabels.md",
         "modules/useTaskReviewer.md",
         "modules/useTaskRowEdits.md",
         "modules/useTaskSelection.md",
@@ -73088,6 +73191,7 @@
         "modules/visibleWork.test.md",
         "modules/vite.config.md",
         "modules/vitest.config.md",
+        "modules/vitest_progress_reporter.md",
         "modules/wait_world.md",
         "modules/waitingWork.ru.md",
         "modules/WaitingWorkNotice.md",
@@ -73100,6 +73204,7 @@
         "modules/worker.md",
         "modules/workflowVocabulary.test.md",
         "modules/WorkFreshness.md",
+        "modules/working_day.md",
         "modules/workMetrics.md",
         "modules/WorkMetricsLine.md",
         "modules/workNumbers.md",
@@ -77566,6 +77671,21 @@
       "title": "AnnualCalendars"
     },
     {
+      "canonical_path": "entities/Answer.md",
+      "id": "Answer",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Answer",
+      "outgoing_internal_links": [
+        "modules/labelLookupFixtures.md",
+        "modules/LabelSelector.test.md",
+        "modules/TaskList.labels.test.md",
+        "modules/TasksPage.labels.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/labelLookupFixtures.ts",
+      "title": "Answer"
+    },
+    {
       "canonical_path": "entities/ApiContract.md",
       "id": "ApiContract",
       "kind": "entities",
@@ -80829,6 +80949,18 @@
       "role": "semantic",
       "source_path": "frontend/src/features/scope/workScope.ts",
       "title": "DatedIteration"
+    },
+    {
+      "canonical_path": "entities/DatedTextReport.md",
+      "id": "DatedTextReport",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DatedTextReport",
+      "outgoing_internal_links": [
+        "modules/datedText.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/datedText.ts",
+      "title": "DatedTextReport"
     },
     {
       "canonical_path": "entities/DateInput.md",
@@ -85370,6 +85502,18 @@
       "title": "LabelListParams"
     },
     {
+      "canonical_path": "entities/LabelLookupNoticeProps.md",
+      "id": "LabelLookupNoticeProps",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/LabelLookupNoticeProps",
+      "outgoing_internal_links": [
+        "modules/LabelLookupNotice.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/labels/LabelLookupNotice.tsx",
+      "title": "LabelLookupNoticeProps"
+    },
+    {
       "canonical_path": "entities/LabelOption.md",
       "id": "LabelOption",
       "kind": "entities",
@@ -85423,6 +85567,18 @@
       "role": "semantic",
       "source_path": "backend/app/services/label_service.py",
       "title": "LabelService"
+    },
+    {
+      "canonical_path": "entities/LaneGuideTests.md",
+      "id": "LaneGuideTests",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/LaneGuideTests",
+      "outgoing_internal_links": [
+        "modules/test_lane_guide.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_lane_guide.py",
+      "title": "LaneGuideTests"
     },
     {
       "canonical_path": "entities/LaneReport.md",
@@ -85836,6 +85992,18 @@
       "title": "LockedAcceptanceObject"
     },
     {
+      "canonical_path": "entities/Lookup.md",
+      "id": "Lookup",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Lookup",
+      "outgoing_internal_links": [
+        "modules/labelLookups.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/labels/labelLookups.ts",
+      "title": "Lookup"
+    },
+    {
       "canonical_path": "entities/Lookups.md",
       "id": "Lookups",
       "kind": "entities",
@@ -85846,18 +86014,6 @@
       "role": "semantic",
       "source_path": "backend/tests/test_iteration_journal_texts.py",
       "title": "Lookups"
-    },
-    {
-      "canonical_path": "entities/Machine.md",
-      "id": "Machine",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/Machine",
-      "outgoing_internal_links": [
-        "modules/test_iteration_delivery.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/tests/test_iteration_delivery.py",
-      "title": "Machine"
     },
     {
       "canonical_path": "entities/MaintenanceModeError.md",
@@ -89597,6 +89753,18 @@
       "title": "PartialWorkScope"
     },
     {
+      "canonical_path": "entities/Parts.md",
+      "id": "Parts",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Parts",
+      "outgoing_internal_links": [
+        "modules/test_frontend_parts.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_frontend_parts.py",
+      "title": "Parts"
+    },
+    {
       "canonical_path": "entities/PassAnswers.md",
       "id": "PassAnswers",
       "kind": "entities",
@@ -91018,6 +91186,18 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/contracts/charter.py",
       "title": "ProgramDecision"
+    },
+    {
+      "canonical_path": "entities/ProgressReporter.md",
+      "id": "ProgressReporter",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ProgressReporter",
+      "outgoing_internal_links": [
+        "modules/vitest_progress_reporter.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/vitest_progress_reporter.mjs",
+      "title": "ProgressReporter"
     },
     {
       "canonical_path": "entities/ProgressWrite.md",
@@ -92911,6 +93091,18 @@
       "title": "ReorderVariables"
     },
     {
+      "canonical_path": "entities/Replaced.md",
+      "id": "Replaced",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Replaced",
+      "outgoing_internal_links": [
+        "modules/test_frontend_parts.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_frontend_parts.py",
+      "title": "Replaced"
+    },
+    {
       "canonical_path": "entities/ReplacementAcceptance.md",
       "id": "ReplacementAcceptance",
       "kind": "entities",
@@ -93031,6 +93223,18 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/providers.py",
       "title": "ReplicaMembershipObservation"
+    },
+    {
+      "canonical_path": "entities/Reporter.md",
+      "id": "Reporter",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Reporter",
+      "outgoing_internal_links": [
+        "modules/test_frontend_parts.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_frontend_parts.py",
+      "title": "Reporter"
     },
     {
       "canonical_path": "entities/Repository.md",
@@ -100761,6 +100965,18 @@
       "title": "StopRequest"
     },
     {
+      "canonical_path": "entities/Stops.md",
+      "id": "Stops",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Stops",
+      "outgoing_internal_links": [
+        "modules/test_frontend_parts.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_frontend_parts.py",
+      "title": "Stops"
+    },
+    {
       "canonical_path": "entities/StrictBundleModel.md",
       "id": "StrictBundleModel",
       "kind": "entities",
@@ -103111,6 +103327,18 @@
       "title": "TaskItemProps"
     },
     {
+      "canonical_path": "entities/TaskLabelNoticeProps.md",
+      "id": "TaskLabelNoticeProps",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TaskLabelNoticeProps",
+      "outgoing_internal_links": [
+        "modules/TaskLabelNotice.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskLabelNotice.tsx",
+      "title": "TaskLabelNoticeProps"
+    },
+    {
       "canonical_path": "entities/TaskList_SortKey.md",
       "id": "TaskList_SortKey",
       "kind": "entities",
@@ -105011,6 +105239,18 @@
       "title": "Authority"
     },
     {
+      "canonical_path": "entities/test_iteration_delivery_Machine.md",
+      "id": "test_iteration_delivery_Machine",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/test_iteration_delivery_Machine",
+      "outgoing_internal_links": [
+        "modules/test_iteration_delivery.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_delivery.py",
+      "title": "Machine"
+    },
+    {
       "canonical_path": "entities/test_iteration_dispatch_Host.md",
       "id": "test_iteration_dispatch_Host",
       "kind": "entities",
@@ -105112,6 +105352,18 @@
       "role": "semantic",
       "source_path": "backend/tests/test_iteration_release.py",
       "title": "World"
+    },
+    {
+      "canonical_path": "entities/test_lane_guide_Machine.md",
+      "id": "test_lane_guide_Machine",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/test_lane_guide_Machine",
+      "outgoing_internal_links": [
+        "modules/test_lane_guide.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_lane_guide.py",
+      "title": "Machine"
     },
     {
       "canonical_path": "entities/test_live_attempt_updates_Attempt.md",
@@ -107851,7 +108103,8 @@
         "modules/TaskList.md",
         "modules/TemplateLabelSettings.md",
         "modules/TemplateLabelSettings.test.md",
-        "modules/types_label.md"
+        "modules/types_label.md",
+        "modules/useTaskLabels.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/label.ts",
@@ -107877,15 +108130,18 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/types_label_LabelGroup",
       "outgoing_internal_links": [
+        "modules/labelLookupFixtures.md",
+        "modules/LabelSelector.test.md",
         "modules/labelService.md",
         "modules/SettingsPage.labels.test.md",
         "modules/SettingsPage.readOnlyPanels.test.md",
         "modules/taskFilters.md",
+        "modules/TaskList.labels.test.md",
+        "modules/TasksPage.labels.test.md",
         "modules/TasksPage.toolbar.test.md",
         "modules/TemplateLabelSettings.md",
         "modules/TemplateLabelSettings.test.md",
-        "modules/types_label.md",
-        "modules/visibleWork.md"
+        "modules/types_label.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/label.ts",
@@ -110589,6 +110845,18 @@
       "title": "WaitState"
     },
     {
+      "canonical_path": "entities/Warnings.md",
+      "id": "Warnings",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Warnings",
+      "outgoing_internal_links": [
+        "modules/test_frontend_parts.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_frontend_parts.py",
+      "title": "Warnings"
+    },
+    {
       "canonical_path": "entities/WebIntakeConfigurationError.md",
       "id": "WebIntakeConfigurationError",
       "kind": "entities",
@@ -110968,6 +111236,18 @@
       "role": "semantic",
       "source_path": "frontend/src/components/team/AgentManifestWorkflow.tsx",
       "title": "WorkflowProps"
+    },
+    {
+      "canonical_path": "entities/WorkflowShape.md",
+      "id": "WorkflowShape",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/WorkflowShape",
+      "outgoing_internal_links": [
+        "modules/test_frontend_parts.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_frontend_parts.py",
+      "title": "WorkflowShape"
     },
     {
       "canonical_path": "entities/workflowVocabulary.test_Localized.md",
@@ -116227,6 +116507,21 @@
       "title": "database_shards Module"
     },
     {
+      "canonical_path": "modules/datedText.md",
+      "id": "datedText",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/datedText",
+      "outgoing_internal_links": [
+        "entities/DatedTextReport.md",
+        "modules/datedText.md",
+        "modules/formatDate.md",
+        "modules/russianDatePunctuation.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/datedText.ts",
+      "title": "datedText Module"
+    },
+    {
       "canonical_path": "modules/dateLocale.md",
       "id": "dateLocale",
       "kind": "modules",
@@ -119594,6 +119889,56 @@
       "title": "LabelChip Module"
     },
     {
+      "canonical_path": "modules/labelLookupFixtures.md",
+      "id": "labelLookupFixtures",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/labelLookupFixtures",
+      "outgoing_internal_links": [
+        "entities/Answer.md",
+        "modules/labelLookupFixtures.md",
+        "modules/LabelSelector.test.md",
+        "modules/TaskList.labels.test.md",
+        "modules/TasksPage.labels.test.md",
+        "modules/types_label.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/labelLookupFixtures.ts",
+      "title": "labelLookupFixtures Module"
+    },
+    {
+      "canonical_path": "modules/LabelLookupNotice.md",
+      "id": "LabelLookupNotice",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/LabelLookupNotice",
+      "outgoing_internal_links": [
+        "entities/LabelLookupNoticeProps.md",
+        "modules/LabelLookupNotice.md",
+        "modules/LabelSelector.md",
+        "modules/QueryState.md",
+        "modules/TaskLabelNotice.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/labels/LabelLookupNotice.tsx",
+      "title": "LabelLookupNotice Module"
+    },
+    {
+      "canonical_path": "modules/labelLookups.md",
+      "id": "labelLookups",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/labelLookups",
+      "outgoing_internal_links": [
+        "entities/Lookup.md",
+        "modules/labelLookups.md",
+        "modules/LabelSelector.md",
+        "modules/TaskLabelNotice.md",
+        "modules/TaskList.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/labels/labelLookups.ts",
+      "title": "labelLookups Module"
+    },
+    {
       "canonical_path": "modules/labels.md",
       "id": "labels",
       "kind": "modules",
@@ -119626,6 +119971,24 @@
       "title": "LabelSelector Module"
     },
     {
+      "canonical_path": "modules/LabelSelector.test.md",
+      "id": "LabelSelector.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/LabelSelector.test",
+      "outgoing_internal_links": [
+        "modules/i18n.md",
+        "modules/labelLookupFixtures.md",
+        "modules/LabelSelector.md",
+        "modules/LabelSelector.test.md",
+        "modules/renderWithProviders.md",
+        "modules/taskLabels.en.md",
+        "modules/types_label.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/labels/LabelSelector.test.tsx",
+      "title": "LabelSelector.test Module"
+    },
+    {
       "canonical_path": "modules/labelService.md",
       "id": "labelService",
       "kind": "modules",
@@ -119638,9 +120001,9 @@
         "modules/LabelSelector.md",
         "modules/labelService.md",
         "modules/TaskFiltersBar.md",
-        "modules/TaskList.md",
         "modules/TemplateLabelSettings.md",
-        "modules/types_label.md"
+        "modules/types_label.md",
+        "modules/useTaskLabels.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/services/labelService.ts",
@@ -122819,6 +123182,7 @@
       "mcp_uri": "llm-wiki://modules/PlanIterations.test",
       "outgoing_internal_links": [
         "modules/api.md",
+        "modules/i18n.md",
         "modules/identityFixtures.md",
         "modules/LegacyRedirect.md",
         "modules/PlanIterations.test.md",
@@ -123615,6 +123979,16 @@
       "role": "semantic",
       "source_path": "backend/tests/fixtures/postgresql_migrations/env.py",
       "title": "env Module"
+    },
+    {
+      "canonical_path": "modules/postgresql_usage.md",
+      "id": "postgresql_usage",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/postgresql_usage",
+      "outgoing_internal_links": [],
+      "role": "semantic",
+      "source_path": "scripts/ci/session_plugins/postgresql_usage.py",
+      "title": "postgresql_usage Module"
     },
     {
       "canonical_path": "modules/PostUpdateDrawer.md",
@@ -126246,6 +126620,22 @@
       "role": "semantic",
       "source_path": "frontend/src/features/agentTeamSetup/runtimeOfMember.test.ts",
       "title": "runtimeOfMember.test Module"
+    },
+    {
+      "canonical_path": "modules/russianDatePunctuation.test.md",
+      "id": "russianDatePunctuation.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/russianDatePunctuation.test",
+      "outgoing_internal_links": [
+        "modules/datedText.md",
+        "modules/formatDate.md",
+        "modules/i18n.md",
+        "modules/resources.ru.md",
+        "modules/russianDatePunctuation.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/russianDatePunctuation.test.ts",
+      "title": "russianDatePunctuation.test Module"
     },
     {
       "canonical_path": "modules/russianNames.test.md",
@@ -130972,6 +131362,72 @@
       "title": "TaskHeldAcceptance Module"
     },
     {
+      "canonical_path": "modules/TaskLabelNotice.md",
+      "id": "TaskLabelNotice",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TaskLabelNotice",
+      "outgoing_internal_links": [
+        "entities/TaskLabelNoticeProps.md",
+        "modules/Button.md",
+        "modules/LabelLookupNotice.md",
+        "modules/labelLookups.md",
+        "modules/TaskLabelNotice.md",
+        "modules/TaskList.md",
+        "modules/useTaskLabels.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskLabelNotice.tsx",
+      "title": "TaskLabelNotice Module"
+    },
+    {
+      "canonical_path": "modules/taskLabels.en.md",
+      "id": "taskLabels.en",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/taskLabels.en",
+      "outgoing_internal_links": [
+        "modules/LabelSelector.test.md",
+        "modules/resources.en.md",
+        "modules/taskLabels.en.md",
+        "modules/TaskList.labels.test.md",
+        "modules/TasksPage.labels.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/taskLabels.en.ts",
+      "title": "taskLabels.en Module"
+    },
+    {
+      "canonical_path": "modules/taskLabels.ru.md",
+      "id": "taskLabels.ru",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/taskLabels.ru",
+      "outgoing_internal_links": [
+        "modules/resources.ru.md",
+        "modules/taskLabels.ru.md",
+        "modules/TasksPage.labels.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/taskLabels.ru.ts",
+      "title": "taskLabels.ru Module"
+    },
+    {
+      "canonical_path": "modules/TaskList.labels.test.md",
+      "id": "TaskList.labels.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TaskList.labels.test",
+      "outgoing_internal_links": [
+        "modules/labelLookupFixtures.md",
+        "modules/renderWithProviders.md",
+        "modules/taskLabels.en.md",
+        "modules/TaskList.labels.test.md",
+        "modules/TaskList.md",
+        "modules/types_label.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskList.labels.test.tsx",
+      "title": "TaskList.labels.test Module"
+    },
+    {
       "canonical_path": "modules/TaskList.md",
       "id": "TaskList",
       "kind": "modules",
@@ -131683,6 +132139,28 @@
       "role": "semantic",
       "source_path": "frontend/src/pages/TasksPage.board.test.tsx",
       "title": "TasksPage.board.test Module"
+    },
+    {
+      "canonical_path": "modules/TasksPage.labels.test.md",
+      "id": "TasksPage.labels.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TasksPage.labels.test",
+      "outgoing_internal_links": [
+        "modules/i18n.md",
+        "modules/identityFixtures.md",
+        "modules/labelLookupFixtures.md",
+        "modules/renderWithProviders.md",
+        "modules/savedView.md",
+        "modules/taskLabels.en.md",
+        "modules/taskLabels.ru.md",
+        "modules/TasksPage.labels.test.md",
+        "modules/TasksPage.md",
+        "modules/types_label.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/pages/TasksPage.labels.test.tsx",
+      "title": "TasksPage.labels.test Module"
     },
     {
       "canonical_path": "modules/TasksPage.md",
@@ -134271,6 +134749,23 @@
       "title": "test_frontend_outside_reads Module"
     },
     {
+      "canonical_path": "modules/test_frontend_parts.md",
+      "id": "test_frontend_parts",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_frontend_parts",
+      "outgoing_internal_links": [
+        "entities/Parts.md",
+        "entities/Replaced.md",
+        "entities/Reporter.md",
+        "entities/Stops.md",
+        "entities/Warnings.md",
+        "entities/WorkflowShape.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_frontend_parts.py",
+      "title": "test_frontend_parts Module"
+    },
+    {
       "canonical_path": "modules/test_gantt_iteration_project.md",
       "id": "test_gantt_iteration_project",
       "kind": "modules",
@@ -134507,8 +135002,8 @@
       "mcp_uri": "llm-wiki://modules/test_iteration_delivery",
       "outgoing_internal_links": [
         "entities/Fleet.md",
-        "entities/Machine.md",
         "entities/test_iteration_delivery_Authority.md",
+        "entities/test_iteration_delivery_Machine.md",
         "modules/host_names.md",
         "modules/iteration_ci.md",
         "modules/iteration_coordinator.md",
@@ -134839,6 +135334,19 @@
       "role": "semantic",
       "source_path": "backend/tests/test_lan_gateway_configuration.py",
       "title": "test_lan_gateway_configuration Module"
+    },
+    {
+      "canonical_path": "modules/test_lane_guide.md",
+      "id": "test_lane_guide",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_lane_guide",
+      "outgoing_internal_links": [
+        "entities/LaneGuideTests.md",
+        "entities/test_lane_guide_Machine.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_lane_guide.py",
+      "title": "test_lane_guide Module"
     },
     {
       "canonical_path": "modules/test_lane_report.md",
@@ -135724,6 +136232,16 @@
       "role": "semantic",
       "source_path": "backend/tests/database_migration/test_postgresql_transfer.py",
       "title": "test_postgresql_transfer Module"
+    },
+    {
+      "canonical_path": "modules/test_postgresql_usage.md",
+      "id": "test_postgresql_usage",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_postgresql_usage",
+      "outgoing_internal_links": [],
+      "role": "semantic",
+      "source_path": "backend/tests/database/test_postgresql_usage.py",
+      "title": "test_postgresql_usage Module"
     },
     {
       "canonical_path": "modules/test_postponed_out_of_scheduling.md",
@@ -137972,6 +138490,21 @@
       "title": "test_workflow_vocabulary Module"
     },
     {
+      "canonical_path": "modules/test_working_day_guard.md",
+      "id": "test_working_day_guard",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_working_day_guard",
+      "outgoing_internal_links": [
+        "modules/services_work_metrics.md",
+        "modules/test_working_day_guard.md",
+        "modules/time.md",
+        "modules/working_day.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_working_day_guard.py",
+      "title": "test_working_day_guard Module"
+    },
+    {
       "canonical_path": "modules/test_workspace_admin_authority.md",
       "id": "test_workspace_admin_authority",
       "kind": "modules",
@@ -137995,6 +138528,19 @@
       "role": "semantic",
       "source_path": "backend/tests/migrations/test_workspace_admin_grant_migration.py",
       "title": "test_workspace_admin_grant_migration Module"
+    },
+    {
+      "canonical_path": "modules/tests___init__.md",
+      "id": "tests___init__",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/tests___init__",
+      "outgoing_internal_links": [
+        "modules/support___init__.md",
+        "modules/tests___init__.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/__init__.py",
+      "title": "__init__ Module"
     },
     {
       "canonical_path": "modules/text_similarity.md",
@@ -140146,6 +140692,22 @@
       "title": "useTaskDeliveryFacts Module"
     },
     {
+      "canonical_path": "modules/useTaskLabels.md",
+      "id": "useTaskLabels",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/useTaskLabels",
+      "outgoing_internal_links": [
+        "modules/labelService.md",
+        "modules/TaskLabelNotice.md",
+        "modules/TaskList.md",
+        "modules/types_label.md",
+        "modules/useTaskLabels.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/useTaskLabels.ts",
+      "title": "useTaskLabels Module"
+    },
+    {
       "canonical_path": "modules/useTaskReviewer.md",
       "id": "useTaskReviewer",
       "kind": "modules",
@@ -140432,6 +140994,18 @@
       "title": "vitest.config Module"
     },
     {
+      "canonical_path": "modules/vitest_progress_reporter.md",
+      "id": "vitest_progress_reporter",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/vitest_progress_reporter",
+      "outgoing_internal_links": [
+        "entities/ProgressReporter.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/vitest_progress_reporter.mjs",
+      "title": "vitest_progress_reporter Module"
+    },
+    {
       "canonical_path": "modules/wait_world.md",
       "id": "wait_world",
       "kind": "modules",
@@ -140640,6 +141214,22 @@
       "role": "semantic",
       "source_path": "frontend/src/components/feedback/WorkFreshness.tsx",
       "title": "WorkFreshness Module"
+    },
+    {
+      "canonical_path": "modules/working_day.md",
+      "id": "working_day",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/working_day",
+      "outgoing_internal_links": [
+        "modules/conftest.md",
+        "modules/support___init__.md",
+        "modules/test_demo_workspace.md",
+        "modules/test_working_day_guard.md",
+        "modules/working_day.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/working_day.py",
+      "title": "working_day Module"
     },
     {
       "canonical_path": "modules/workMetrics.md",
@@ -166248,6 +166838,30 @@
       "title": "test_frontend_outside_reads"
     },
     {
+      "canonical_path": "flows/process-test_frontend_parts.md",
+      "id": "process-test_frontend_parts",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/process-test_frontend_parts",
+      "outgoing_internal_links": [
+        "modules/test_frontend_parts.md"
+      ],
+      "role": "mixed",
+      "source_path": "scripts/ci/tests/test_frontend_parts.py",
+      "title": "test_frontend_parts"
+    },
+    {
+      "canonical_path": "flows/process-test_lane_guide.md",
+      "id": "process-test_lane_guide",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/process-test_lane_guide",
+      "outgoing_internal_links": [
+        "modules/test_lane_guide.md"
+      ],
+      "role": "mixed",
+      "source_path": "scripts/ci/tests/test_lane_guide.py",
+      "title": "test_lane_guide"
+    },
+    {
       "canonical_path": "flows/process-test_lane_report.md",
       "id": "process-test_lane_report",
       "kind": "flows",
@@ -166870,6 +167484,7 @@
         "modules/database_migration_manifest.md",
         "modules/database_runtime.md",
         "modules/database_shards.md",
+        "modules/datedText.md",
         "modules/dateLocale.md",
         "modules/DefinitionReasonsChip.md",
         "modules/DefinitionReasonsChip.test.md",
@@ -167078,8 +167693,12 @@
         "modules/KanbanStoppedLane.md",
         "modules/label_service.md",
         "modules/LabelChip.md",
+        "modules/labelLookupFixtures.md",
+        "modules/LabelLookupNotice.md",
+        "modules/labelLookups.md",
         "modules/labels.md",
         "modules/LabelSelector.md",
+        "modules/LabelSelector.test.md",
         "modules/labelService.md",
         "modules/landing.en.md",
         "modules/landing.ru.md",
@@ -167318,6 +167937,7 @@
         "modules/postgres_runtime.md",
         "modules/postgresql___init__.md",
         "modules/postgresql_migrations_env.md",
+        "modules/postgresql_usage.md",
         "modules/PostUpdateDrawer.md",
         "modules/preflight.md",
         "modules/preloaded_cli.md",
@@ -167478,6 +168098,7 @@
         "modules/RuntimeConfigSettings.test.md",
         "modules/RuntimeIdentity.md",
         "modules/runtimeOfMember.test.md",
+        "modules/russianDatePunctuation.test.md",
         "modules/russianNames.test.md",
         "modules/safeUrl.md",
         "modules/sampleProject.fixture.md",
@@ -167725,6 +168346,10 @@
         "modules/TaskForm.test.md",
         "modules/TaskFormSections.test.md",
         "modules/TaskHeldAcceptance.md",
+        "modules/TaskLabelNotice.md",
+        "modules/taskLabels.en.md",
+        "modules/taskLabels.ru.md",
+        "modules/TaskList.labels.test.md",
         "modules/TaskList.md",
         "modules/TaskList.test.md",
         "modules/TaskMergeDialog.md",
@@ -167766,6 +168391,7 @@
         "modules/taskServiceMock.md",
         "modules/taskServiceMock.test.md",
         "modules/TasksPage.board.test.md",
+        "modules/TasksPage.labels.test.md",
         "modules/TasksPage.md",
         "modules/TasksPage.pipeline.test.md",
         "modules/TasksPage.test.md",
@@ -167933,6 +168559,7 @@
         "modules/test_execution_usage.md",
         "modules/test_execution_working_dates.md",
         "modules/test_frontend_outside_reads.md",
+        "modules/test_frontend_parts.md",
         "modules/test_gantt_iteration_project.md",
         "modules/test_github_closure_concurrency.md",
         "modules/test_github_reads_configuration.md",
@@ -167969,6 +168596,7 @@
         "modules/test_iteration_wake_server.md",
         "modules/test_iteration_watch.md",
         "modules/test_lan_gateway_configuration.md",
+        "modules/test_lane_guide.md",
         "modules/test_lane_report.md",
         "modules/test_live_attempt_updates.md",
         "modules/test_llm_service.md",
@@ -168031,6 +168659,7 @@
         "modules/test_postgresql_lifecycle.md",
         "modules/test_postgresql_migrations.md",
         "modules/test_postgresql_transfer.md",
+        "modules/test_postgresql_usage.md",
         "modules/test_postponed_out_of_scheduling.md",
         "modules/test_postponement_agent_tools.md",
         "modules/test_principal_roles_listing.md",
@@ -168181,8 +168810,10 @@
         "modules/test_work_delivery_links.md",
         "modules/test_work_package_service.md",
         "modules/test_workflow_vocabulary.md",
+        "modules/test_working_day_guard.md",
         "modules/test_workspace_admin_authority.md",
         "modules/test_workspace_admin_grant_migration.md",
+        "modules/tests___init__.md",
         "modules/text_similarity.md",
         "modules/Textarea.md",
         "modules/themeStore.md",
@@ -168295,6 +168926,7 @@
         "modules/useStaffingRoster.md",
         "modules/useTaskAssigneeDisplay.md",
         "modules/useTaskDeliveryFacts.md",
+        "modules/useTaskLabels.md",
         "modules/useTaskReviewer.md",
         "modules/useTaskRowEdits.md",
         "modules/useTaskSelection.md",
@@ -168314,6 +168946,7 @@
         "modules/visibleWork.test.md",
         "modules/vite.config.md",
         "modules/vitest.config.md",
+        "modules/vitest_progress_reporter.md",
         "modules/wait_world.md",
         "modules/waitingWork.ru.md",
         "modules/WaitingWorkNotice.md",
@@ -168326,6 +168959,7 @@
         "modules/worker.md",
         "modules/workflowVocabulary.test.md",
         "modules/WorkFreshness.md",
+        "modules/working_day.md",
         "modules/workMetrics.md",
         "modules/WorkMetricsLine.md",
         "modules/workNumbers.md",
@@ -168670,6 +169304,7 @@
         "modules/database_migration_manifest.md",
         "modules/database_runtime.md",
         "modules/database_shards.md",
+        "modules/datedText.md",
         "modules/dateLocale.md",
         "modules/DefinitionReasonsChip.md",
         "modules/DefinitionReasonsChip.test.md",
@@ -168878,8 +169513,12 @@
         "modules/KanbanStoppedLane.md",
         "modules/label_service.md",
         "modules/LabelChip.md",
+        "modules/labelLookupFixtures.md",
+        "modules/LabelLookupNotice.md",
+        "modules/labelLookups.md",
         "modules/labels.md",
         "modules/LabelSelector.md",
+        "modules/LabelSelector.test.md",
         "modules/labelService.md",
         "modules/landing.en.md",
         "modules/landing.ru.md",
@@ -169118,6 +169757,7 @@
         "modules/postgres_runtime.md",
         "modules/postgresql___init__.md",
         "modules/postgresql_migrations_env.md",
+        "modules/postgresql_usage.md",
         "modules/PostUpdateDrawer.md",
         "modules/preflight.md",
         "modules/preloaded_cli.md",
@@ -169278,6 +169918,7 @@
         "modules/RuntimeConfigSettings.test.md",
         "modules/RuntimeIdentity.md",
         "modules/runtimeOfMember.test.md",
+        "modules/russianDatePunctuation.test.md",
         "modules/russianNames.test.md",
         "modules/safeUrl.md",
         "modules/sampleProject.fixture.md",
@@ -169525,6 +170166,10 @@
         "modules/TaskForm.test.md",
         "modules/TaskFormSections.test.md",
         "modules/TaskHeldAcceptance.md",
+        "modules/TaskLabelNotice.md",
+        "modules/taskLabels.en.md",
+        "modules/taskLabels.ru.md",
+        "modules/TaskList.labels.test.md",
         "modules/TaskList.md",
         "modules/TaskList.test.md",
         "modules/TaskMergeDialog.md",
@@ -169566,6 +170211,7 @@
         "modules/taskServiceMock.md",
         "modules/taskServiceMock.test.md",
         "modules/TasksPage.board.test.md",
+        "modules/TasksPage.labels.test.md",
         "modules/TasksPage.md",
         "modules/TasksPage.pipeline.test.md",
         "modules/TasksPage.test.md",
@@ -169733,6 +170379,7 @@
         "modules/test_execution_usage.md",
         "modules/test_execution_working_dates.md",
         "modules/test_frontend_outside_reads.md",
+        "modules/test_frontend_parts.md",
         "modules/test_gantt_iteration_project.md",
         "modules/test_github_closure_concurrency.md",
         "modules/test_github_reads_configuration.md",
@@ -169769,6 +170416,7 @@
         "modules/test_iteration_wake_server.md",
         "modules/test_iteration_watch.md",
         "modules/test_lan_gateway_configuration.md",
+        "modules/test_lane_guide.md",
         "modules/test_lane_report.md",
         "modules/test_live_attempt_updates.md",
         "modules/test_llm_service.md",
@@ -169831,6 +170479,7 @@
         "modules/test_postgresql_lifecycle.md",
         "modules/test_postgresql_migrations.md",
         "modules/test_postgresql_transfer.md",
+        "modules/test_postgresql_usage.md",
         "modules/test_postponed_out_of_scheduling.md",
         "modules/test_postponement_agent_tools.md",
         "modules/test_principal_roles_listing.md",
@@ -169981,8 +170630,10 @@
         "modules/test_work_delivery_links.md",
         "modules/test_work_package_service.md",
         "modules/test_workflow_vocabulary.md",
+        "modules/test_working_day_guard.md",
         "modules/test_workspace_admin_authority.md",
         "modules/test_workspace_admin_grant_migration.md",
+        "modules/tests___init__.md",
         "modules/text_similarity.md",
         "modules/Textarea.md",
         "modules/themeStore.md",
@@ -170095,6 +170746,7 @@
         "modules/useStaffingRoster.md",
         "modules/useTaskAssigneeDisplay.md",
         "modules/useTaskDeliveryFacts.md",
+        "modules/useTaskLabels.md",
         "modules/useTaskReviewer.md",
         "modules/useTaskRowEdits.md",
         "modules/useTaskSelection.md",
@@ -170114,6 +170766,7 @@
         "modules/visibleWork.test.md",
         "modules/vite.config.md",
         "modules/vitest.config.md",
+        "modules/vitest_progress_reporter.md",
         "modules/wait_world.md",
         "modules/waitingWork.ru.md",
         "modules/WaitingWorkNotice.md",
@@ -170126,6 +170779,7 @@
         "modules/worker.md",
         "modules/workflowVocabulary.test.md",
         "modules/WorkFreshness.md",
+        "modules/working_day.md",
         "modules/workMetrics.md",
         "modules/WorkMetricsLine.md",
         "modules/workNumbers.md",
@@ -170149,5 +170803,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:5cbf6f0098b338fbcbec00fc76b80e1ce1460c5d4a94f269e3abb4ddd988f81c"
+  "source_hash": "sha256:5ced208cc6a4a724026216d24f7cbd0d6bd4f2b31c0aeaad143910013d746d00"
 }

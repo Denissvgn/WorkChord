@@ -1,6 +1,7 @@
 """Selected-task bulk operation orchestration."""
 
-from app.commands import atomic_command, lock_iterations
+from app.authority import AuthorityError
+from app.commands import PlanningConflict, atomic_command, lock_iterations
 import json
 from typing import Any, Optional
 
@@ -27,7 +28,6 @@ from app.services.language_service import (
     invalid_status_transition_message,
     localized,
     resolve_runtime_ui_language,
-    task_requires_schedule_message,
 )
 from app.services.task_routing_service import RoutingConsistencyConflict, check_routing, routing_check_for
 from app.services.task_service import TaskService
@@ -41,7 +41,8 @@ class TaskBulkOperationService:
         self.task_service = TaskService(db)
         self.recommendation_service = AssigneeRecommendationService(db)
         self.routing_checks: dict[int, Any] = {}
-        self._schedule_blockers: dict[int, list[dict]] = {}
+        # What a missing-dates refusal read, per iteration.
+        self._schedule_cache: dict[int, tuple] = {}
 
     @atomic_command
     async def run(self, data: TaskBulkOperationRequest) -> TaskBulkOperationResponse:
@@ -436,10 +437,13 @@ class TaskBulkOperationService:
             return invalid_status_transition_message(task.status, new_value, ui_language)
         if task.status == TaskStatus.PLANNED.value:
             if not task.start_date or not task.end_date:
-                from app.services.task_status_service import auto_schedule_blockers
-                if task.iteration_id not in self._schedule_blockers:
-                    self._schedule_blockers[task.iteration_id] = await auto_schedule_blockers(self.db, task.iteration_id)
-                return task_requires_schedule_message(ui_language, self._schedule_blockers[task.iteration_id])
+                from app.services.task_status_service import require_start_checks, schedule_refusal
+                # A single start refuses for these before it looks at the dates; here each stays one task's error.
+                try:
+                    await require_start_checks(self.db, task)
+                except (ValueError, AuthorityError, PlanningConflict) as exc:
+                    return str(exc)
+                return await schedule_refusal(self.db, task, ui_language, cache=self._schedule_cache)
             for dependency in task.dependencies or []:
                 dep_task = dependency.depends_on
                 if dep_task and dep_task.status not in {TaskStatus.RESOLVED.value, TaskStatus.CLOSED.value}:

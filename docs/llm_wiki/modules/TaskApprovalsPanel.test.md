@@ -28,7 +28,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskApprovalsPanel.test.tsx`
 | Signal | Values |
 |--------|--------|
 | Constants | `service`, `task`, `stops` |
-| Module calls | `service = hoisted`, `mock`, `describe`, `describe`, `describe` |
+| Module calls | `service = hoisted`, `mock`, `describe`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 

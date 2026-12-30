@@ -10,9 +10,11 @@ Local measurements retain limits and cannot become formal certification.
 
 | Source | Symbols |
 |--------|---------|
+| `pathlib` | `Path` |
 | `pytest` | `pytest` |
 | `scripts.load.common` | `QualificationInputError` |
 | `scripts.load.local_baseline` | `summarize` |
+| `sys` | `sys` |
 
 ## Local dependency map
 

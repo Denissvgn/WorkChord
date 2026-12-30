@@ -31,7 +31,7 @@ flowchart LR
     n1["frontend/src/components/settings/TemplateLabelSettings.tsx"]
     n2["frontend/src/components/tasks/KanbanBoard/KanbanBoard.tsx"]
     n3["frontend/src/components/tasks/TaskFiltersBar.tsx"]
-    n4["frontend/src/components/tasks/TaskList.tsx"]
+    n4["frontend/src/components/tasks/useTaskLabels.ts"]
     n5["frontend/src/features/planningMasters/assignmentOptions.ts"]
     n6["frontend/src/services/api.ts"]
     n7["frontend/src/services/labelService.ts"]
@@ -44,7 +44,6 @@ flowchart LR
     n2 --> n3
     n2 --> n7
     n3 --> n7
-    n4 --> n3
     n4 --> n7
     n4 --> n8
     n5 --> n7
@@ -54,7 +53,7 @@ flowchart LR
     click n1 "../modules/TemplateLabelSettings.md"
     click n2 "../modules/KanbanBoard.md"
     click n3 "../modules/TaskFiltersBar.md"
-    click n4 "../modules/TaskList.md"
+    click n4 "../modules/useTaskLabels.md"
     click n5 "../modules/assignmentOptions.md"
     click n6 "../modules/api.md"
     click n7 "../modules/labelService.md"
@@ -69,7 +68,7 @@ flowchart LR
 | Inbound | [TemplateLabelSettings](../modules/TemplateLabelSettings.md) |
 | Inbound | [KanbanBoard](../modules/KanbanBoard.md) |
 | Inbound | [TaskFiltersBar](../modules/TaskFiltersBar.md) |
-| Inbound | [TaskList](../modules/TaskList.md) |
+| Inbound | [useTaskLabels](../modules/useTaskLabels.md) |
 | Inbound | [assignmentOptions](../modules/assignmentOptions.md) |
 | Outbound | [api](../modules/api.md) |
 | Outbound | [types_label](../modules/types_label.md) |

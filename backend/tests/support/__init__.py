@@ -1,5 +1,7 @@
 """Reusable test infrastructure for database and concurrency qualification."""
 
+# First: the test clock starts before the modules below read application code.
+from . import working_day  # noqa: F401
 from .database import (
     PostgresTestDatabase,
     PostgresTestDatabaseManager,

@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2735 | [Open section](#entities) |
-| Modules | 1789 | [Open section](#modules) |
+| Entities | 2749 | [Open section](#entities) |
+| Modules | 1809 | [Open section](#modules) |
 | Workflows | 430 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 806 | [Open section](#entry-point-flows) |
+| Entry-point flows | 808 | [Open section](#entry-point-flows) |
 | Infrastructure | 15 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -252,6 +252,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AndroidArtifacts](entities/AndroidArtifacts.md)
 - [AnnualCalendarFields_Props](entities/AnnualCalendarFields_Props.md)
 - [AnnualCalendars](entities/AnnualCalendars.md)
+- [Answer](entities/Answer.md)
 - [ApiContract](entities/ApiContract.md)
 - [ApiErrorKind](entities/ApiErrorKind.md)
 - [ApiErrorShape](entities/ApiErrorShape.md)
@@ -500,6 +501,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DateRange](entities/DateRange.md)
 - [DatedAvailability](entities/DatedAvailability.md)
 - [DatedIteration](entities/DatedIteration.md)
+- [DatedTextReport](entities/DatedTextReport.md)
 - [DecisionNeeded](entities/DecisionNeeded.md)
 - [DeclaredHarnessSessions](entities/DeclaredHarnessSessions.md)
 - [DefinitionField](entities/DefinitionField.md)
@@ -816,10 +818,12 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LabelGroupListParams](entities/LabelGroupListParams.md)
 - [LabelGroupResponse](entities/LabelGroupResponse.md)
 - [LabelListParams](entities/LabelListParams.md)
+- [LabelLookupNoticeProps](entities/LabelLookupNoticeProps.md)
 - [LabelOption](entities/LabelOption.md)
 - [LabelResponse](entities/LabelResponse.md)
 - [LabelSelectorProps](entities/LabelSelectorProps.md)
 - [LabelService](entities/LabelService.md)
+- [LaneGuideTests](entities/LaneGuideTests.md)
 - [LaneReport](entities/LaneReport.md)
 - [Lang](entities/Lang.md)
 - [LanguageResolution](entities/LanguageResolution.md)
@@ -842,12 +846,12 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LocalProfileChoice](entities/LocalProfileChoice.md)
 - [Locate](entities/Locate.md)
 - [LockedAcceptanceObject](entities/LockedAcceptanceObject.md)
+- [Lookup](entities/Lookup.md)
 - [Lookups](entities/Lookups.md)
 - [MCPAgentKeyMiddleware](entities/MCPAgentKeyMiddleware.md)
 - [MCPAuthError](entities/MCPAuthError.md)
 - [MCPExactPathAlias](entities/MCPExactPathAlias.md)
 - [MCPHostValidationMiddleware](entities/MCPHostValidationMiddleware.md)
-- [Machine](entities/Machine.md)
 - [MaintenanceModeError](entities/MaintenanceModeError.md)
 - [MaintenanceOwnerAcknowledgement](entities/MaintenanceOwnerAcknowledgement.md)
 - [MaintenanceWindow](entities/MaintenanceWindow.md)
@@ -1037,6 +1041,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ParsedTask](entities/ParsedTask.md)
 - [ParsedTeamMember](entities/ParsedTeamMember.md)
 - [PartialWorkScope](entities/PartialWorkScope.md)
+- [Parts](entities/Parts.md)
 - [PassAnswers](entities/PassAnswers.md)
 - [PathRules](entities/PathRules.md)
 - [Pause](entities/Pause.md)
@@ -1117,6 +1122,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ProfileReadPause](entities/ProfileReadPause.md)
 - [ProfileSupplierQuota](entities/ProfileSupplierQuota.md)
 - [ProgramDecision](entities/ProgramDecision.md)
+- [ProgressReporter](entities/ProgressReporter.md)
 - [ProgressWrite](entities/ProgressWrite.md)
 - [ProjectAccessNotice](entities/ProjectAccessNotice.md)
 - [ProjectAccessNoticeMiddleware](entities/ProjectAccessNoticeMiddleware.md)
@@ -1253,6 +1259,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [RenderWithDataRouterOptions](entities/RenderWithDataRouterOptions.md)
 - [RenderWithProvidersOptions](entities/RenderWithProvidersOptions.md)
 - [ReorderVariables](entities/ReorderVariables.md)
+- [Replaced](entities/Replaced.md)
 - [ReplacementAcceptance](entities/ReplacementAcceptance.md)
 - [ReplacementCandidate](entities/ReplacementCandidate.md)
 - [ReplacementContributor](entities/ReplacementContributor.md)
@@ -1263,6 +1270,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ReplacementTask](entities/ReplacementTask.md)
 - [Replay](entities/Replay.md)
 - [ReplicaMembershipObservation](entities/ReplicaMembershipObservation.md)
+- [Reporter](entities/Reporter.md)
 - [Repository](entities/Repository.md)
 - [RepositoryCase](entities/RepositoryCase.md)
 - [Request](entities/Request.md)
@@ -1542,6 +1550,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [StopMode](entities/StopMode.md)
 - [StopRequest](entities/StopRequest.md)
 - [StoppedState](entities/StoppedState.md)
+- [Stops](entities/Stops.md)
 - [StrictBundleModel](entities/StrictBundleModel.md)
 - [StrictContractModel](entities/StrictContractModel.md)
 - [SubmissionPacketRequired](entities/SubmissionPacketRequired.md)
@@ -1669,6 +1678,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TaskImproveDescriptionResponse](entities/TaskImproveDescriptionResponse.md)
 - [TaskItemContentProps](entities/TaskItemContentProps.md)
 - [TaskItemProps](entities/TaskItemProps.md)
+- [TaskLabelNoticeProps](entities/TaskLabelNoticeProps.md)
 - [TaskListOption](entities/TaskListOption.md)
 - [TaskListProps](entities/TaskListProps.md)
 - [TaskList_SortKey](entities/TaskList_SortKey.md)
@@ -1886,6 +1896,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [WaitingWork](entities/WaitingWork.md)
 - [WaitingWorkNotice.test_Server](entities/WaitingWorkNotice.test_Server.md)
 - [Waits](entities/Waits.md)
+- [Warnings](entities/Warnings.md)
 - [WebIntakeConfigurationError](entities/WebIntakeConfigurationError.md)
 - [WebIntakeForm](entities/WebIntakeForm.md)
 - [WebIntakeRateLimitError](entities/WebIntakeRateLimitError.md)
@@ -1926,6 +1937,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [WorkflowGuideKey](entities/WorkflowGuideKey.md)
 - [WorkflowJob](entities/WorkflowJob.md)
 - [WorkflowProps](entities/WorkflowProps.md)
+- [WorkflowShape](entities/WorkflowShape.md)
 - [WorkingDaysRequest](entities/WorkingDaysRequest.md)
 - [WorkingZone](entities/WorkingZone.md)
 - [WorkspaceAuthorityState](entities/WorkspaceAuthorityState.md)
@@ -2426,6 +2438,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [test_agent_routing_wave6_qualification_Candidate](entities/test_agent_routing_wave6_qualification_Candidate.md)
 - [test_early_signal_WorkflowStep](entities/test_early_signal_WorkflowStep.md)
 - [test_iteration_delivery_Authority](entities/test_iteration_delivery_Authority.md)
+- [test_iteration_delivery_Machine](entities/test_iteration_delivery_Machine.md)
 - [test_iteration_dispatch_Host](entities/test_iteration_dispatch_Host.md)
 - [test_iteration_limits_Server](entities/test_iteration_limits_Server.md)
 - [test_iteration_publish_FakeProvider](entities/test_iteration_publish_FakeProvider.md)
@@ -2434,6 +2447,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [test_iteration_release_Server](entities/test_iteration_release_Server.md)
 - [test_iteration_release_World](entities/test_iteration_release_World.md)
 - [test_iteration_release_target_Killed](entities/test_iteration_release_target_Killed.md)
+- [test_lane_guide_Machine](entities/test_lane_guide_Machine.md)
 - [test_live_attempt_updates_Attempt](entities/test_live_attempt_updates_Attempt.md)
 - [test_llm_service_FakeProvider](entities/test_llm_service_FakeProvider.md)
 - [test_model_command_audit_Stop](entities/test_model_command_audit_Stop.md)
@@ -2995,7 +3009,9 @@ Retained history; these declarations are absent from the selected source invento
 - [KanbanColumn.test](modules/KanbanColumn.test.md) - `frontend/src/components/tasks/KanbanBoard/KanbanColumn.test.tsx`
 - [KanbanStoppedLane](modules/KanbanStoppedLane.md) - `frontend/src/components/tasks/KanbanBoard/KanbanStoppedLane.tsx`
 - [LabelChip](modules/LabelChip.md) - `frontend/src/components/labels/LabelChip.tsx`
+- [LabelLookupNotice](modules/LabelLookupNotice.md) - `frontend/src/components/labels/LabelLookupNotice.tsx`
 - [LabelSelector](modules/LabelSelector.md) - `frontend/src/components/labels/LabelSelector.tsx`
+- [LabelSelector.test](modules/LabelSelector.test.md) - /** The label picker while one of its two lookups is slow, failed or retried. */
 - [LandingPage](modules/LandingPage.md) - `frontend/src/pages/LandingPage.tsx`
 - [LandingPage.test](modules/LandingPage.test.md) - `frontend/src/pages/LandingPage.test.tsx`
 - [LegacyRedirect](modules/LegacyRedirect.md) - `frontend/src/navigation/LegacyRedirect.tsx`
@@ -3221,7 +3237,9 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskForm.test](modules/TaskForm.test.md) - `frontend/src/components/tasks/TaskForm.test.tsx`
 - [TaskFormSections.test](modules/TaskFormSections.test.md) - `frontend/src/components/tasks/TaskFormSections.test.tsx`
 - [TaskHeldAcceptance](modules/TaskHeldAcceptance.md) - `frontend/src/components/tasks/TaskHeldAcceptance.tsx`
+- [TaskLabelNotice](modules/TaskLabelNotice.md) - `frontend/src/components/tasks/TaskLabelNotice.tsx`
 - [TaskList](modules/TaskList.md) - `frontend/src/components/tasks/TaskList.tsx`
+- [TaskList.labels.test](modules/TaskList.labels.test.md) - /** The task list alone: label colours, the order of the answers, and the task read's own failure. */
 - [TaskList.test](modules/TaskList.test.md) - `frontend/src/components/tasks/TaskList.test.tsx`
 - [TaskMergeDialog](modules/TaskMergeDialog.md) - `frontend/src/components/tasks/TaskMergeDialog.tsx`
 - [TaskModelPicker](modules/TaskModelPicker.md) - `frontend/src/components/team/TaskModelPicker.tsx`
@@ -3264,6 +3282,7 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskWorkflowHelpContent](modules/TaskWorkflowHelpContent.md) - `frontend/src/components/tasks/TaskWorkflowHelpContent.tsx`
 - [TasksPage](modules/TasksPage.md) - `frontend/src/pages/TasksPage.tsx`
 - [TasksPage.board.test](modules/TasksPage.board.test.md) - `frontend/src/pages/TasksPage.board.test.tsx`
+- [TasksPage.labels.test](modules/TasksPage.labels.test.md) - /** Tasks while a label lookup is under way, failed or retried: the rows stay, and only what needs the labels waits. */
 - [TasksPage.pipeline.test](modules/TasksPage.pipeline.test.md) - `frontend/src/pages/TasksPage.pipeline.test.tsx`
 - [TasksPage.test](modules/TasksPage.test.md) - `frontend/src/pages/TasksPage.test.tsx`
 - [TasksPage.toolbar.test](modules/TasksPage.toolbar.test.md) - `frontend/src/pages/TasksPage.toolbar.test.tsx`
@@ -3480,6 +3499,7 @@ Retained history; these declarations are absent from the selected source invento
 - [database_runtime](modules/database_runtime.md) - PostgreSQL error classification and bounded transaction retry policy.
 - [database_shards](modules/database_shards.md) - Partition a fully collected, marker-selected database lane by whole file.
 - [dateLocale](modules/dateLocale.md) - `frontend/src/i18n/dateLocale.ts`
+- [datedText](modules/datedText.md) - /** * Finds Russian texts that double a full stop after a date. A short date ends in "г.", so a text must not put * its own stop straight after one. The source says which placeholders receive dates: every translation call is * followed back through variables, helper returns, spreads, parameters and JSX props to a date formatter, and * a formatter counts when what it writes in Russian really ends with a stop. Nothing is listed by hand. */
 - [delivery](modules/delivery.md) - Deterministic shared delivery graph for database and HTTP scenarios.
 - [deliveryCases.test](modules/deliveryCases.test.md) - `frontend/src/components/tasks/deliveryCases.test.tsx`
 - [deliveryEvidence](modules/deliveryEvidence.md) - `frontend/src/test/fixtures/deliveryEvidence.ts`
@@ -3616,12 +3636,14 @@ Retained history; these declarations are absent from the selected source invento
 - [iteration_wait_state](modules/iteration_wait_state.md) - What one ``wait`` remembers between reads and between calls.
 - [iteration_watch](modules/iteration_watch.md) - Read WorkChord state and wait for it to change.
 - [iterations](modules/iterations.md) - Iteration API router.
+- [labelLookupFixtures](modules/labelLookupFixtures.md) - /** The label lookups a list and a picker read: the active labels, and every label with the archived ones. */
+- [labelLookups](modules/labelLookups.md) - `frontend/src/components/labels/labelLookups.ts`
 - [labelService](modules/labelService.md) - `frontend/src/services/labelService.ts`
 - [label_service](modules/label_service.md) - Service for governed label taxonomy and built-in defaults.
 - [labels](modules/labels.md) - Label taxonomy API router.
 - [landing.en](modules/landing.en.md) - `frontend/src/i18n/landing.en.ts`
 - [landing.ru](modules/landing.ru.md) - `frontend/src/i18n/landing.ru.ts`
-- [lane_report](modules/lane_report.md) - Report how much of its time limit a database lane used and where the time went.
+- [lane_report](modules/lane_report.md) - Report how much of its time limit a CI lane used and where the time went.
 - [language_service](modules/language_service.md) - Language resolution helpers for UI and AI output.
 - [leases](modules/leases.md) - Short-lived exact-target action leases parented to durable attempt starts.
 - [leaveGuardBypass](modules/leaveGuardBypass.md) - `frontend/src/components/common/leaveGuardBypass.ts`
@@ -3768,6 +3790,7 @@ Retained history; these declarations are absent from the selected source invento
 - [postgres_runtime](modules/postgres_runtime.md) - Own an isolated PostgreSQL cluster on a native runner.
 - [postgresql___init__](modules/postgresql___init__.md) - Installed PostgreSQL autonomous-program contract bundle.
 - [postgresql_migrations_env](modules/postgresql_migrations_env.md) - Minimal Alembic environment used to prove the PostgreSQL test harness.
+- [postgresql_usage](modules/postgresql_usage.md) - Pytest plugin: record which tests really opened a PostgreSQL database.
 - [preflight](modules/preflight.md) - Deterministic autonomous-start gate evaluation.
 - [preloaded_cli](modules/preloaded_cli.md) - Start iteration CLI fixture processes without paying interpreter start-up each time.
 - [profile_merge_service](modules/profile_merge_service.md) - Merge a duplicate profile into another one: a preview of everything that moves, then an apply.
@@ -3861,6 +3884,7 @@ Retained history; these declarations are absent from the selected source invento
 - [runtime_observation_service](modules/runtime_observation_service.md) - Record and read advisory runtime observations.
 - [runtime_peer](modules/runtime_peer.md) - Disposable protocol peer: each invocation uses a new process and connection.
 - [runtime_telemetry](modules/runtime_telemetry.md) - Small dependency-free runtime telemetry used by probes and qualification.
+- [russianDatePunctuation.test](modules/russianDatePunctuation.test.md) - `frontend/src/i18n/russianDatePunctuation.test.ts`
 - [russianNames.test](modules/russianNames.test.md) - `frontend/src/i18n/russianNames.test.ts`
 - [safeUrl](modules/safeUrl.md) - `frontend/src/utils/safeUrl.ts`
 - [sampleProject](modules/sampleProject.md) - `frontend/src/features/firstRun/sampleProject.ts`
@@ -4014,6 +4038,8 @@ Retained history; these declarations are absent from the selected source invento
 - [taskFilterDefaults](modules/taskFilterDefaults.md) - `frontend/src/utils/taskFilterDefaults.ts`
 - [taskFilters](modules/taskFilters.md) - `frontend/src/utils/taskFilters.ts`
 - [taskFilters.test](modules/taskFilters.test.md) - `frontend/src/utils/taskFilters.test.ts`
+- [taskLabels.en](modules/taskLabels.en.md) - /** A label lookup that failed, on the Tasks list and in the label picker. */
+- [taskLabels.ru](modules/taskLabels.ru.md) - /** A label lookup that failed, on the Tasks list and in the label picker. */
 - [taskRowParts](modules/taskRowParts.md) - `frontend/src/components/tasks/taskRowParts.tsx`
 - [taskRowValues](modules/taskRowValues.md) - `frontend/src/components/tasks/taskRowValues.ts`
 - [taskSearchResults](modules/taskSearchResults.md) - `frontend/src/components/tasks/taskSearchResults.ts`
@@ -4180,6 +4206,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_execution_usage](modules/test_execution_usage.md) - Usage provenance, corrections, immutable pricing and permission isolation.
 - [test_execution_working_dates](modules/test_execution_working_dates.md) - Agent start decisions use the same declared working day as human work.
 - [test_frontend_outside_reads](modules/test_frontend_outside_reads.md) - Fail early when a frontend test reads a repository file outside frontend/ that CI does not carry.
+- [test_frontend_parts](modules/test_frontend_parts.md) - The frontend tests run in parts: every file exactly once, and a stop by a time limit says so.
 - [test_gantt_iteration_project](modules/test_gantt_iteration_project.md) - The Gantt projection names the project that owns its iteration, over REST and MCP.
 - [test_github_closure_concurrency](modules/test_github_closure_concurrency.md) - Concurrent webhook and catch-up observations record each closure and resolution once.
 - [test_github_reads_configuration](modules/test_github_reads_configuration.md) - A server reads GitHub only when it is set up to; a demo never does, whatever it is given.
@@ -4216,6 +4243,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_iteration_wake_server](modules/test_iteration_wake_server.md) - What a wait sees of reviews, approvals, dependencies and quota on the real application, on both databases.
 - [test_iteration_watch](modules/test_iteration_watch.md) - Compact WorkChord reads and blocking waits through scripted server, provider and host state.
 - [test_lan_gateway_configuration](modules/test_lan_gateway_configuration.md) - Contracts for the optional private-network HTTPS gateway.
+- [test_lane_guide](modules/test_lane_guide.md) - The shell blocks of the guide to several lanes on one machine remove only the lane that the shell set up.
 - [test_lane_report](modules/test_lane_report.md) - The lane report warns early and never needs a complete test report.
 - [test_live_attempt_updates](modules/test_live_attempt_updates.md) - A begun attempt stays valid across recorded updates of its linked pull request, and across nothing else.
 - [test_llm_service](modules/test_llm_service.md) - AI provider calls against a fake OpenAI-compatible provider: request bodies, retry and failure logs.
@@ -4278,6 +4306,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_postgresql_lifecycle](modules/test_postgresql_lifecycle.md) - Real-server smoke for create, migrate, exercise, and drop lifecycle.
 - [test_postgresql_migrations](modules/test_postgresql_migrations.md) - Real PostgreSQL migration, locking, and schema contract tests.
 - [test_postgresql_transfer](modules/test_postgresql_transfer.md) - Real PostgreSQL loader and fail-closed reconciliation tests.
+- [test_postgresql_usage](modules/test_postgresql_usage.md) - The local check runner counts a PostgreSQL test by the connections it opens.
 - [test_postponed_out_of_scheduling](modules/test_postponed_out_of_scheduling.md) - Postponed work keeps its last dates as history: it is never scheduled, counted, ready, dispatched or verified.
 - [test_postponement_agent_tools](modules/test_postponement_agent_tools.md) - A PM agent postpones, reactivates and reads postponed work with exactly the REST authority.
 - [test_principal_roles_listing](modules/test_principal_roles_listing.md) - The principal list tells an admin each person's workspace role, so an admin screen offers only changes that mean something.
@@ -4428,8 +4457,10 @@ Retained history; these declarations are absent from the selected source invento
 - [test_work_delivery_links](modules/test_work_delivery_links.md) - A task records where its code went: branch, commits and pull request, and a release its merge PR or tag.
 - [test_work_package_service](modules/test_work_package_service.md) - Focused fenced verifier lifecycle integration tests.
 - [test_workflow_vocabulary](modules/test_workflow_vocabulary.md) - The shared workflow vocabulary is rendered identically into every role skill.
+- [test_working_day_guard](modules/test_working_day_guard.md) - The test process runs on one fixed clock: it shows the test day however it is asked, and cannot be lost unnoticed.
 - [test_workspace_admin_authority](modules/test_workspace_admin_authority.md) - The workspace admin capability: one authority check for every admin route.
 - [test_workspace_admin_grant_migration](modules/test_workspace_admin_grant_migration.md) - Workspace roles gain grant tracking; existing roles keep their holders and stay untracked.
+- [tests___init__](modules/tests___init__.md) - First-party WorkChord backend tests.
 - [text_similarity](modules/text_similarity.md) - Lightweight text similarity helpers for advisory search.
 - [themeStore](modules/themeStore.md) - `frontend/src/store/themeStore.ts`
 - [time](modules/time.md) - Timezone-safe UTC helpers and SQLAlchemy datetime normalization.
@@ -4515,6 +4546,7 @@ Retained history; these declarations are absent from the selected source invento
 - [useStaffingRoster](modules/useStaffingRoster.md) - `frontend/src/components/capacity/useStaffingRoster.ts`
 - [useTaskAssigneeDisplay](modules/useTaskAssigneeDisplay.md) - `frontend/src/components/tasks/useTaskAssigneeDisplay.ts`
 - [useTaskDeliveryFacts](modules/useTaskDeliveryFacts.md) - `frontend/src/components/tasks/useTaskDeliveryFacts.ts`
+- [useTaskLabels](modules/useTaskLabels.md) - `frontend/src/components/tasks/useTaskLabels.ts`
 - [useTaskReviewer](modules/useTaskReviewer.md) - `frontend/src/components/tasks/useTaskReviewer.ts`
 - [useTaskRowEdits](modules/useTaskRowEdits.md) - `frontend/src/components/tasks/useTaskRowEdits.ts`
 - [useTaskSelection](modules/useTaskSelection.md) - `frontend/src/components/tasks/useTaskSelection.ts`
@@ -4531,6 +4563,7 @@ Retained history; these declarations are absent from the selected source invento
 - [visibleWork.test](modules/visibleWork.test.md) - `frontend/src/utils/visibleWork.test.ts`
 - [vite.config](modules/vite.config.md) - `frontend/vite.config.ts`
 - [vitest.config](modules/vitest.config.md) - `frontend/vitest.config.ts`
+- [vitest_progress_reporter](modules/vitest_progress_reporter.md) - `scripts/ci/vitest_progress_reporter.mjs`
 - [wait_world](modules/wait_world.md) - One simulated host for ``wait``: a clock that only sleeping moves, scripted services, and a record of every read.
 - [waitingWork.ru](modules/waitingWork.ru.md) - `frontend/src/i18n/waitingWork.ru.ts`
 - [web_intake_service](modules/web_intake_service.md) - Controlled external web intake service.
@@ -4544,6 +4577,7 @@ Retained history; these declarations are absent from the selected source invento
 - [workScope.test](modules/workScope.test.md) - `frontend/src/features/scope/workScope.test.ts`
 - [worker](modules/worker.md) - Dedicated durable outbound-delivery worker process.
 - [workflowVocabulary.test](modules/workflowVocabulary.test.md) - `frontend/src/i18n/workflowVocabulary.test.ts`
+- [working_day](modules/working_day.md) - The one clock of the backend tests, and so their working day.
 - [workspaceApi](modules/workspaceApi.md) - `frontend/src/test/workspaceApi.ts`
 - [workspaceQueryPolicy](modules/workspaceQueryPolicy.md) - `frontend/src/features/workspaceQueryPolicy.ts`
 - [workspaceQueryPolicy.test](modules/workspaceQueryPolicy.test.md) - `frontend/src/features/workspaceQueryPolicy.test.ts`
@@ -5793,6 +5827,8 @@ Retained history; these declarations are absent from the selected source invento
 - [process-test_classify_change_scope](flows/process-test_classify_change_scope.md) - entry: `__main__`
 - [process-test_early_signal](flows/process-test_early_signal.md) - entry: `__main__`
 - [process-test_frontend_outside_reads](flows/process-test_frontend_outside_reads.md) - entry: `__main__`
+- [process-test_frontend_parts](flows/process-test_frontend_parts.md) - entry: `__main__`
+- [process-test_lane_guide](flows/process-test_lane_guide.md) - entry: `__main__`
 - [process-test_lane_report](flows/process-test_lane_report.md) - entry: `__main__`
 - [process-test_native_runtimes](flows/process-test_native_runtimes.md) - entry: `__main__`
 - [process-test_select_backend_tests](flows/process-test_select_backend_tests.md) - entry: `__main__`

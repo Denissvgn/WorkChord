@@ -10,6 +10,7 @@ from sqlalchemy.orm import selectinload
 from app.models.agent import AgentActor, AgentRun, AgentRunEvent, TaskEvent
 from app.models.task import Task
 from app.models.task_status_log import TaskStatusLog
+from app.services.delivery_time_service import STAGES_RECORDED
 from app.utils.time import as_utc
 
 
@@ -65,6 +66,10 @@ class TaskTimelineService:
         items = [self.item(source, row, at) for at, source, _, row in selected]
         await self._attach_agent_names(items)
         await self._attach_person_names(items)
+        for item in items:
+            if item["title"] == STAGES_RECORDED:
+                # The ledger row holds every job that was read; people see where it came from and how much it was.
+                item["payload"] = {name: item["payload"].get(name) for name in ("origin", "count", "voided")}
         next_cursor = None
         if more:
             at, source, identifier, _ = selected[-1]

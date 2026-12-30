@@ -106,6 +106,26 @@ describe('TaskTimelinePanel', () => {
         }
     });
 
+    it.each([
+        ['en', 'Delivery times updated', ['Read from GitHub: 3 new records.', 'Reported: 1 entry.', '1 reported entry no longer counts.', 'Read from GitHub: no new records.']],
+        ['ru', 'Обновлено время доставки', ['Прочитано на GitHub: 3 новые записи.', 'Сообщено: 1 запись.', '1 сообщённая запись больше не учитывается.', 'Прочитано на GitHub: новых записей нет.']],
+    ] as const)('says where recorded delivery times came from in %s', async (language, label, sentences) => {
+        const item = (payload: object) => ({ title: 'delivery.stages_recorded', timestamp: '2026-12-01T10:00:00Z', actor_type: 'agent',
+            actor_name: 'Planner', item_type: 'task_event', payload });
+        taskServiceMock.getTimelinePage.mockResolvedValue({ task_id: 42, has_more: false, next_cursor: null, items: [
+            item({ origin: 'github', count: 3, voided: 0 }), item({ origin: 'reported', count: 1, voided: 0 }),
+            item({ origin: 'reported', count: 0, voided: 1 }), item({ origin: 'github', count: 0, voided: 0 })] });
+        await act(async () => { await changeAppLanguage(language); });
+        try {
+            renderWithProviders(<TaskTimelinePanel task={task} />);
+            for (const sentence of sentences) expect(await screen.findByText(sentence)).toBeInTheDocument();
+            expect(screen.getAllByText(label)).toHaveLength(4);
+            expect(document.body).not.toHaveTextContent('delivery.stages_recorded');
+        } finally {
+            await act(async () => { await changeAppLanguage('en'); });
+        }
+    });
+
     it('explains a refresh that GitHub reads are not configured for, without reporting a failure', async () => {
         taskServiceMock.getExternalLinks.mockResolvedValue([{ id: 3, entity_type: 'task', entity_id: 42, provider: 'github',
             url: 'https://github.com/example/project/pull/3', title: 'Pull request', status: 'open',

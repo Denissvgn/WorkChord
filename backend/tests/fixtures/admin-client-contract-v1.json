@@ -6259,6 +6259,136 @@
         "title": "DeliveryEvidence",
         "type": "object"
       },
+      "DeliveryIterationStage": {
+        "properties": {
+          "elapsed_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Time covered by at least one job; null when nothing was timed.",
+            "title": "Elapsed Seconds"
+          },
+          "failed": {
+            "description": "Failed and timed-out jobs. They stay in the totals.",
+            "title": "Failed",
+            "type": "integer"
+          },
+          "failed_seconds": {
+            "title": "Failed Seconds",
+            "type": "integer"
+          },
+          "job_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The sum of all jobs, however much they overlap.",
+            "title": "Job Seconds"
+          },
+          "median_task_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Task Seconds"
+          },
+          "queue_elapsed_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Time in which at least one job waited for a runner. Jobs that were cancelled before they got one count too.",
+            "title": "Queue Elapsed Seconds"
+          },
+          "queue_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The sum of these waits.",
+            "title": "Queue Seconds"
+          },
+          "released": {
+            "title": "Released",
+            "type": "integer"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "superseded": {
+            "description": "Jobs of an earlier revision. They stay in the totals.",
+            "title": "Superseded",
+            "type": "integer"
+          },
+          "superseded_seconds": {
+            "title": "Superseded Seconds",
+            "type": "integer"
+          },
+          "tasks": {
+            "description": "Tasks with a timed entry in this stage.",
+            "title": "Tasks",
+            "type": "integer"
+          },
+          "timed": {
+            "title": "Timed",
+            "type": "integer"
+          },
+          "unfinished": {
+            "title": "Unfinished",
+            "type": "integer"
+          },
+          "unknown": {
+            "title": "Unknown",
+            "type": "integer"
+          },
+          "voided": {
+            "title": "Voided",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stage",
+          "elapsed_seconds",
+          "job_seconds",
+          "queue_elapsed_seconds",
+          "queue_seconds",
+          "timed",
+          "unfinished",
+          "unknown",
+          "failed",
+          "failed_seconds",
+          "superseded",
+          "superseded_seconds",
+          "released",
+          "voided",
+          "tasks",
+          "median_task_seconds"
+        ],
+        "title": "DeliveryIterationStage",
+        "type": "object"
+      },
       "DeliveryMerge": {
         "properties": {
           "head_sha": {
@@ -6339,6 +6469,66 @@
           }
         },
         "title": "DeliveryMerge",
+        "type": "object"
+      },
+      "DeliveryMissing": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "runs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many workflow runs were left unread.",
+            "title": "Runs"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage",
+          "code"
+        ],
+        "title": "DeliveryMissing",
+        "type": "object"
+      },
+      "DeliveryParty": {
+        "description": "Who reported or voided an entry; an id only, because names are read elsewhere.",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kind": {
+            "enum": [
+              "agent",
+              "person",
+              "operator"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "DeliveryParty",
         "type": "object"
       },
       "DeliveryReview": {
@@ -6425,6 +6615,539 @@
         "title": "DeliveryReview",
         "type": "object"
       },
+      "DeliverySpan": {
+        "description": "working + waiting only + unexplained is always the whole span.",
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "largest_unexplained_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Largest Unexplained Seconds"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "state": {
+            "enum": [
+              "complete",
+              "open",
+              "unknown"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "unexplained_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Time without any recorded fact. It is not called a wait.",
+            "title": "Unexplained Seconds"
+          },
+          "waiting_only_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting Only Seconds"
+          },
+          "working_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Working Seconds"
+          }
+        },
+        "required": [
+          "state",
+          "started_at",
+          "finished_at",
+          "seconds",
+          "working_seconds",
+          "waiting_only_seconds",
+          "unexplained_seconds",
+          "largest_unexplained_seconds"
+        ],
+        "title": "DeliverySpan",
+        "type": "object"
+      },
+      "DeliverySpanSample": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "longest_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longest Seconds"
+          },
+          "median_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Seconds"
+          },
+          "open": {
+            "description": "Tasks not accepted yet.",
+            "title": "Open",
+            "type": "integer"
+          },
+          "unknown": {
+            "description": "Tasks whose span has ended but cannot be measured.",
+            "title": "Unknown",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count",
+          "median_seconds",
+          "longest_seconds",
+          "unknown",
+          "open"
+        ],
+        "title": "DeliverySpanSample",
+        "type": "object"
+      },
+      "DeliveryStageKey": {
+        "additionalProperties": false,
+        "description": "The identity of one reported stage: the system that did the work, not the client that reports it.",
+        "properties": {
+          "attempt": {
+            "default": 1,
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "external_id": {
+            "description": "The source's own identifier of this job or wait.",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]*$",
+            "title": "External Id",
+            "type": "string"
+          },
+          "instance": {
+            "description": "Which installation of the source, such as a host name.",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9._-]*$",
+            "title": "Instance",
+            "type": "string"
+          },
+          "source": {
+            "description": "The system that ran the work, such as local-ci. Never the reporting client; github is reserved.",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9._-]*$",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "instance",
+          "external_id"
+        ],
+        "title": "DeliveryStageKey",
+        "type": "object"
+      },
+      "DeliveryStageReport": {
+        "additionalProperties": false,
+        "description": "What one stage reports. Start and end may arrive in separate reports, in any order.",
+        "properties": {
+          "attempt": {
+            "default": 1,
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "evidence_url": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the wait is recorded, without a query. Required for a wait.",
+            "title": "Evidence Url"
+          },
+          "external_id": {
+            "description": "The source's own identifier of this job or wait.",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]*$",
+            "title": "External Id",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As started_at.",
+            "title": "Finished At"
+          },
+          "instance": {
+            "description": "Which installation of the source, such as a host name.",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9._-]*$",
+            "title": "Instance",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "timed_out",
+                  "cancelled"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "authorization",
+                  "reviewer_availability",
+                  "quota",
+                  "failed_dependency",
+                  "publication_hold"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the delivery waited. Required for a wait.",
+            "title": "Reason"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The full commit that was checked. Required except for a wait.",
+            "title": "Revision"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The WorkChord attempt it belongs to, a run of this task.",
+            "title": "Run Id"
+          },
+          "source": {
+            "description": "The system that ran the work, such as local-ci. Never the reporting client; github is reserved.",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9._-]*$",
+            "title": "Source",
+            "type": "string"
+          },
+          "stage": {
+            "description": "local_qualification: checks before the work was pushed or submitted. ci: checks of the pull request. main_checks: checks of its merge commit on the target branch, whatever that branch is called. wait: time spent waiting.",
+            "enum": [
+              "local_qualification",
+              "ci",
+              "main_checks",
+              "wait"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A text in ISO 8601 form with a zone, not a number.",
+            "title": "Started At"
+          }
+        },
+        "required": [
+          "source",
+          "instance",
+          "external_id",
+          "stage"
+        ],
+        "title": "DeliveryStageReport",
+        "type": "object"
+      },
+      "DeliveryStageTime": {
+        "properties": {
+          "elapsed_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Time covered by at least one job; null when nothing was timed.",
+            "title": "Elapsed Seconds"
+          },
+          "failed": {
+            "description": "Failed and timed-out jobs. They stay in the totals.",
+            "title": "Failed",
+            "type": "integer"
+          },
+          "failed_seconds": {
+            "title": "Failed Seconds",
+            "type": "integer"
+          },
+          "job_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The sum of all jobs, however much they overlap.",
+            "title": "Job Seconds"
+          },
+          "queue_elapsed_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Time in which at least one job waited for a runner. Jobs that were cancelled before they got one count too.",
+            "title": "Queue Elapsed Seconds"
+          },
+          "queue_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The sum of these waits.",
+            "title": "Queue Seconds"
+          },
+          "released": {
+            "title": "Released",
+            "type": "integer"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "superseded": {
+            "description": "Jobs of an earlier revision. They stay in the totals.",
+            "title": "Superseded",
+            "type": "integer"
+          },
+          "superseded_seconds": {
+            "title": "Superseded Seconds",
+            "type": "integer"
+          },
+          "timed": {
+            "title": "Timed",
+            "type": "integer"
+          },
+          "unfinished": {
+            "title": "Unfinished",
+            "type": "integer"
+          },
+          "unknown": {
+            "title": "Unknown",
+            "type": "integer"
+          },
+          "voided": {
+            "title": "Voided",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stage",
+          "elapsed_seconds",
+          "job_seconds",
+          "queue_elapsed_seconds",
+          "queue_seconds",
+          "timed",
+          "unfinished",
+          "unknown",
+          "failed",
+          "failed_seconds",
+          "superseded",
+          "superseded_seconds",
+          "released",
+          "voided"
+        ],
+        "title": "DeliveryStageTime",
+        "type": "object"
+      },
+      "DeliveryStagesReceipt": {
+        "properties": {
+          "recorded": {
+            "description": "Entries that added a fact.",
+            "title": "Recorded",
+            "type": "integer"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "unchanged": {
+            "description": "Entries that said nothing new; repeating a report changes nothing.",
+            "title": "Unchanged",
+            "type": "integer"
+          },
+          "voided": {
+            "title": "Voided",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "task_id",
+          "recorded",
+          "unchanged",
+          "voided"
+        ],
+        "title": "DeliveryStagesReceipt",
+        "type": "object"
+      },
+      "DeliveryStagesWrite": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryStageReport"
+            },
+            "maxItems": 100,
+            "title": "Entries",
+            "type": "array"
+          },
+          "void": {
+            "description": "Reported entries that count no longer. They stay listed. Needs edit access to the project.",
+            "items": {
+              "$ref": "#/components/schemas/DeliveryStageKey"
+            },
+            "maxItems": 100,
+            "title": "Void",
+            "type": "array"
+          }
+        },
+        "title": "DeliveryStagesWrite",
+        "type": "object"
+      },
       "DeliverySubmission": {
         "description": "The submitted run that delivers the task's current evidence.",
         "properties": {
@@ -6493,6 +7216,508 @@
           "run_id"
         ],
         "title": "DeliverySubmission",
+        "type": "object"
+      },
+      "DeliveryTimeEntry": {
+        "description": "One interval, moment or wait. A field that does not apply is null.",
+        "properties": {
+          "alone_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a wait: the part during which no stage ran.",
+            "title": "Alone Seconds"
+          },
+          "assignment_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignment Id"
+          },
+          "attempt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "evidence_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Url"
+          },
+          "external_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Id"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "instance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instance"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "origin": {
+            "enum": [
+              "workchord",
+              "github",
+              "reported"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "pull_request": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pull Request"
+          },
+          "queued_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queued At"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "received_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received At"
+          },
+          "reported_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryParty"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The WorkChord attempt.",
+            "title": "Run Id"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "state": {
+            "description": "timed: counted. unfinished: no recorded end. unknown: its times cannot be used, see code. released: a run that recovery ended, so nobody knows when work stopped. voided: withdrawn by an editor. moment: an instant.",
+            "enum": [
+              "timed",
+              "unfinished",
+              "unknown",
+              "released",
+              "voided",
+              "moment"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "superseded": {
+            "default": false,
+            "title": "Superseded",
+            "type": "boolean"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "voided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voided At"
+          },
+          "voided_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryParty"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workflow_run": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The GitHub workflow run of the job.",
+            "title": "Workflow Run"
+          }
+        },
+        "required": [
+          "task_id",
+          "stage",
+          "state",
+          "source",
+          "origin"
+        ],
+        "title": "DeliveryTimeEntry",
+        "type": "object"
+      },
+      "DeliveryTimeResponse": {
+        "properties": {
+          "acceptance_to_deployment": {
+            "$ref": "#/components/schemas/DeliverySpan"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryTimeEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "entries_truncated": {
+            "description": "Whether more entries exist than are listed. The totals use all.",
+            "title": "Entries Truncated",
+            "type": "boolean"
+          },
+          "first_commit_to_acceptance": {
+            "$ref": "#/components/schemas/DeliverySpan"
+          },
+          "history": {
+            "enum": [
+              "complete",
+              "incomplete"
+            ],
+            "title": "History",
+            "type": "string"
+          },
+          "largest_waits": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryTimeEntry"
+            },
+            "title": "Largest Waits",
+            "type": "array"
+          },
+          "merged_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merged At"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryMissing"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "open_waits": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryTimeEntry"
+            },
+            "title": "Open Waits",
+            "type": "array"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryStageTime"
+            },
+            "title": "Stages",
+            "type": "array"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "task_id",
+          "history",
+          "missing",
+          "submitted_at",
+          "merged_at",
+          "first_commit_to_acceptance",
+          "acceptance_to_deployment",
+          "stages",
+          "largest_waits",
+          "open_waits",
+          "entries",
+          "entries_truncated"
+        ],
+        "title": "DeliveryTimeResponse",
+        "type": "object"
+      },
+      "DeliveryTimeTask": {
+        "properties": {
+          "acceptance_to_deployment": {
+            "$ref": "#/components/schemas/DeliverySpan"
+          },
+          "first_commit_to_acceptance": {
+            "$ref": "#/components/schemas/DeliverySpan"
+          },
+          "history": {
+            "enum": [
+              "complete",
+              "incomplete"
+            ],
+            "title": "History",
+            "type": "string"
+          },
+          "largest_wait": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryTimeEntry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "task_id",
+          "history",
+          "first_commit_to_acceptance",
+          "acceptance_to_deployment",
+          "largest_wait"
+        ],
+        "title": "DeliveryTimeTask",
+        "type": "object"
+      },
+      "DeliveryWaitSample": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "longest_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longest Seconds"
+          },
+          "median_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Seconds"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "median_seconds",
+          "longest_seconds",
+          "reason",
+          "open"
+        ],
+        "title": "DeliveryWaitSample",
         "type": "object"
       },
       "DirectoryActor": {
@@ -7395,6 +8620,93 @@
           "prerequisite_end_date"
         ],
         "title": "InvertedDependency",
+        "type": "object"
+      },
+      "IterationDeliveryTimeResponse": {
+        "properties": {
+          "acceptance_to_deployment": {
+            "$ref": "#/components/schemas/DeliverySpanSample"
+          },
+          "canceled_tasks": {
+            "title": "Canceled Tasks",
+            "type": "integer"
+          },
+          "complete_histories": {
+            "title": "Complete Histories",
+            "type": "integer"
+          },
+          "first_commit_to_acceptance": {
+            "$ref": "#/components/schemas/DeliverySpanSample"
+          },
+          "iteration_id": {
+            "title": "Iteration Id",
+            "type": "integer"
+          },
+          "largest_waits": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryTimeEntry"
+            },
+            "title": "Largest Waits",
+            "type": "array"
+          },
+          "open_waits": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryTimeEntry"
+            },
+            "title": "Open Waits",
+            "type": "array"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryIterationStage"
+            },
+            "title": "Stages",
+            "type": "array"
+          },
+          "superseded_tasks": {
+            "title": "Superseded Tasks",
+            "type": "integer"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryTimeTask"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "tasks_counted": {
+            "description": "Leaf tasks in the iteration now, without withdrawn ones.",
+            "title": "Tasks Counted",
+            "type": "integer"
+          },
+          "tasks_without_pull_request": {
+            "title": "Tasks Without Pull Request",
+            "type": "integer"
+          },
+          "waits": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryWaitSample"
+            },
+            "title": "Waits",
+            "type": "array"
+          }
+        },
+        "required": [
+          "iteration_id",
+          "tasks_counted",
+          "canceled_tasks",
+          "superseded_tasks",
+          "complete_histories",
+          "tasks_without_pull_request",
+          "first_commit_to_acceptance",
+          "acceptance_to_deployment",
+          "stages",
+          "waits",
+          "largest_waits",
+          "open_waits",
+          "tasks"
+        ],
+        "title": "IterationDeliveryTimeResponse",
         "type": "object"
       },
       "IterationModelTarget": {
@@ -22095,6 +23407,49 @@
         ]
       }
     },
+    "/api/iterations/{iteration_id}/delivery-time": {
+      "get": {
+        "description": "Elapsed delivery times of the tasks in an iteration now: both spans, stages and the largest waits, with sample sizes.",
+        "operationId": "iteration_delivery_time_api_iterations__iteration_id__delivery_time_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "iteration_id",
+            "required": true,
+            "schema": {
+              "title": "Iteration Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IterationDeliveryTimeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Iteration Delivery Time",
+        "tags": [
+          "Task domain"
+        ]
+      }
+    },
     "/api/iterations/{iteration_id}/gantt": {
       "get": {
         "description": "Get Gantt chart data for an iteration.\n\nDatabase queries are deliberately sequential because all services share the\nrequest-scoped ``AsyncSession``. SQLAlchemy does not permit concurrent work\non one async session. Vacation dates still use O(1) set lookups.",
@@ -24137,6 +25492,102 @@
           }
         },
         "summary": "Tasks Needing Model",
+        "tags": [
+          "Task domain"
+        ]
+      }
+    },
+    "/api/tasks/{task_id}/delivery-stages": {
+      "post": {
+        "description": "Report local qualification, waits with evidence or checks outside GitHub, or void reported entries.\n\nRepeating a report changes nothing. The task, its version, status and plan stay as they are.\nAn agent reports on tasks it has or had an assignment on; voiding needs edit access.",
+        "operationId": "record_delivery_stages_api_tasks__task_id__delivery_stages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliveryStagesWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryStagesReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Delivery Stages",
+        "tags": [
+          "Task domain"
+        ]
+      }
+    },
+    "/api/tasks/{task_id}/delivery-time": {
+      "get": {
+        "description": "The elapsed time of one delivery by stage and wait, and what its history lacks.\n\nOverlapping work counts once in elapsed time and in full in job time. Unknown time stays unknown.\nThe read uses stored facts and never calls GitHub.",
+        "operationId": "task_delivery_time_api_tasks__task_id__delivery_time_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryTimeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Task Delivery Time",
         "tags": [
           "Task domain"
         ]

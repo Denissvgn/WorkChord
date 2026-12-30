@@ -16,11 +16,13 @@ _Auto-generated from `frontend/src/components/labels/LabelSelector.tsx`._
 | `../../types/label` | `Label` | Declaration | erased |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/Input` | `RequiredIndicator` | — | compiler-dependent |
-| `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
+| `../feedback/QueryState` | `QueryLoadingState` | — | compiler-dependent |
 | `./LabelChip` | `LabelChip` | — | compiler-dependent |
+| `./LabelLookupNotice` | `LabelLookupNotice` | — | compiler-dependent |
+| `./labelLookups` | `lookupFailed`, `retryOf`, `useFocusWhenRemoved` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
 | `lucide-react` | `Plus`, `X` | — | compiler-dependent |
-| `react` | `useMemo`, `useState` | — | compiler-dependent |
+| `react` | `useMemo`, `useRef`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
 ## Module Signals
@@ -49,8 +51,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (4) |
-| Outbound | `frontend` (8) |
+| Inbound | `frontend` (5) |
+| Outbound | `frontend` (10) |
 
 ### External packages
 
@@ -58,14 +60,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [LabelSelectorProps](../entities/LabelSelectorProps.md) | Interface | 14 | — | — |
-| [LabelOption](../entities/LabelOption.md) | Type alias | 27 | <pre><code>Label &#38; &#123;&#10;    groupName&#58; string&#59;&#10;&#125;</code></pre> | — |
+| [LabelSelectorProps](../entities/LabelSelectorProps.md) | Interface | 16 | — | — |
+| [LabelOption](../entities/LabelOption.md) | Type alias | 29 | <pre><code>Label &#38; &#123;&#10;    groupName&#58; string&#59;&#10;&#125;</code></pre> | — |
 
 ## Functions
 

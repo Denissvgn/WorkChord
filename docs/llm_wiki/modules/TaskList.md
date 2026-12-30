@@ -16,7 +16,6 @@ Merge drafts capture the aggregate revision when their confirmation editor opens
 | `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/planningMasters/atRiskReasons` | `atRiskReasons` | — | compiler-dependent |
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
-| `../../services/labelService` | `labelService` | — | compiler-dependent |
 | `../../services/taskService` | `taskService` | — | compiler-dependent |
 | `../../types/label` | `Label` | Declaration | erased |
 | `../../types/task` | `Task`, `TaskDisplayedState`, `TaskStatus` | Declaration | erased |
@@ -32,12 +31,14 @@ Merge drafts capture the aggregate revision when their confirmation editor opens
 | `../feedback/WorkFreshness` | `WorkFreshness` | — | compiler-dependent |
 | `../feedback/toast` | `useToast` | — | compiler-dependent |
 | `../labels/LabelChip` | `LabelChip` | — | compiler-dependent |
+| `../labels/labelLookups` | `lookupFailed`, `useFocusWhenRemoved` | — | compiler-dependent |
 | `../ui/InlineEmptyState` | `InlineEmptyState` | — | compiler-dependent |
 | `../ui/tone` | `stateTextClassName` | — | compiler-dependent |
 | `./GuardedTaskDrawer` | `GuardedTaskDrawer` | — | compiler-dependent |
 | `./PagedTaskBrowser` | `PagedTaskBrowser` | — | compiler-dependent |
 | `./TaskAgentReadinessBadge` | `TaskAgentReadinessBadge` | — | compiler-dependent |
 | `./TaskFiltersBar` | `TaskFilters` | Declaration | erased |
+| `./TaskLabelNotice` | `TaskLabelNotice` | — | compiler-dependent |
 | `./TaskRow` | `TaskRowAssigneeOption` | Declaration | erased |
 | `./TaskRow` | `TaskRow` | — | compiler-dependent |
 | `./TaskSelectionBar` | `TaskSelectionBar` | — | compiler-dependent |
@@ -46,6 +47,7 @@ Merge drafts capture the aggregate revision when their confirmation editor opens
 | `./useAgentRowFacts` | `AgentRowFacts` | Declaration | erased |
 | `./useAgentRowFacts` | `agentRowValues`, `useAgentRowFacts` | — | compiler-dependent |
 | `./useNarrowTaskRows` | `narrowRowIndent`, `narrowTouchSquareClassName`, `useNarrowTaskRows` | — | compiler-dependent |
+| `./useTaskLabels` | `useTaskLabels` | — | compiler-dependent |
 | `./useTaskRowEdits` | `useAssigneeOptions`, `useTaskRowEdits` | — | compiler-dependent |
 | `./useTaskSelection` | `useTaskSelection` | — | compiler-dependent |
 | `@dnd-kit/core` | `DragEndEvent` | Declaration | erased |
@@ -58,7 +60,7 @@ Merge drafts capture the aggregate revision when their confirmation editor opens
 | `clsx` | `clsx` | — | compiler-dependent |
 | `lucide-react` | `ChevronRight`, `ChevronDown`, `Trash2`, `Plus`, `Edit`, `AlertTriangle`, `GripVertical`, `Unlink`, `Bot`, `Info` | — | compiler-dependent |
 | `react` | `ReactNode` | Declaration | erased |
-| `react` | `useCallback`, `useEffect`, `useId`, `useLayoutEffect`, `useMemo`, `useState` | — | compiler-dependent |
+| `react` | `useCallback`, `useEffect`, `useId`, `useLayoutEffect`, `useMemo`, `useRef`, `useState` | — | compiler-dependent |
 | `react-dom` | `createPortal` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 | `react-router-dom` | `useSearchParams` | — | compiler-dependent |
@@ -90,8 +92,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (9) |
-| Outbound | `frontend` (36) |
+| Inbound | `frontend` (10) |
+| Outbound | `frontend` (38) |
 
 ### External packages
 
@@ -99,21 +101,21 @@ flowchart LR
 |---|---:|---:|
 | typescript | 11 | 0 |
 
-> All 45 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 48 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskListProps](../entities/TaskListProps.md) | Interface | 99 | — | — |
-| [RowContext](../entities/RowContext.md) | Interface | 677 | — | What every row of the list shares: selection, hierarchy state and inline edits. |
-| [TaskItemProps](../entities/TaskItemProps.md) | Interface | 713 | — | — |
-| [TaskItemContentProps](../entities/TaskItemContentProps.md) | Interface | 748 | `TaskItemProps` | — |
-| [SortKey](../entities/TaskList_SortKey.md) | Type alias | 70 | `'priority' \| 'sort_order' \| 'status' \| 'title'` | — |
-| [TaskMode](../entities/TaskMode.md) | Type alias | 71 | `'bulk' \| 'merge'` | — |
-| [RowItem](../entities/RowItem.md) | Type alias | 82 | `{ kind: 'group'; status: string; count: number; collapsed: boolean } \| { kind: 'task'; task: Task }` | — |
-| [TaskOrderRequest](../entities/TaskOrderRequest.md) | Type alias | 88 | `Parameters<typeof taskService.reorder>[0]` | — |
-| [ReorderVariables](../entities/ReorderVariables.md) | Type alias | 89 | <pre><code>&#123;&#10;    order&#58; TaskOrderRequest&#59;&#10;    undoOrder&#58; TaskOrderRequest&#59;&#10;&#125;</code></pre> | — |
+| [TaskListProps](../entities/TaskListProps.md) | Interface | 101 | — | — |
+| [RowContext](../entities/RowContext.md) | Interface | 670 | — | What every row of the list shares: selection, hierarchy state and inline edits. |
+| [TaskItemProps](../entities/TaskItemProps.md) | Interface | 706 | — | — |
+| [TaskItemContentProps](../entities/TaskItemContentProps.md) | Interface | 741 | `TaskItemProps` | — |
+| [SortKey](../entities/TaskList_SortKey.md) | Type alias | 72 | `'priority' \| 'sort_order' \| 'status' \| 'title'` | — |
+| [TaskMode](../entities/TaskMode.md) | Type alias | 73 | `'bulk' \| 'merge'` | — |
+| [RowItem](../entities/RowItem.md) | Type alias | 84 | `{ kind: 'group'; status: string; count: number; collapsed: boolean } \| { kind: 'task'; task: Task }` | — |
+| [TaskOrderRequest](../entities/TaskOrderRequest.md) | Type alias | 90 | `Parameters<typeof taskService.reorder>[0]` | — |
+| [ReorderVariables](../entities/ReorderVariables.md) | Type alias | 91 | <pre><code>&#123;&#10;    order&#58; TaskOrderRequest&#59;&#10;    undoOrder&#58; TaskOrderRequest&#59;&#10;&#125;</code></pre> | — |
 
 ## Functions
 

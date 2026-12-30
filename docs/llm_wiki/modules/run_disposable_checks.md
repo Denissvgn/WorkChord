@@ -18,11 +18,15 @@ An optional strict planning browser fixture uses a distinct synthetic workspace 
 |--------|---------|
 | `argparse` | `argparse` |
 | `ci_runtime` | `RunReceipt`, `junit_counts`, `positive_seconds`, `stop_process_group` |
+| `collections` | `Counter` |
 | `hashlib` | `hashlib` |
 | `json` | `json` |
-| `lane_report` | `report` |
+| `lane_report` | `report`, `report_frontend` |
 | `os` | `os` |
 | `pathlib` | `Path` |
+| `posixpath` | `posixpath` |
+| `re` | `re` |
+| `shlex` | `shlex` |
 | `shutil` | `shutil` |
 | `socket` | `socket` |
 | `subprocess` | `subprocess` |
@@ -30,6 +34,7 @@ An optional strict planning browser fixture uses a distinct synthetic workspace 
 | `tempfile` | `tempfile` |
 | `urllib.parse` | `urlsplit` |
 | `uuid` | `uuid4` |
+| `xml.etree.ElementTree` | `ET` |
 
 ## Local dependency map
 
@@ -52,5 +57,10 @@ An optional strict planning browser fixture uses a distinct synthetic workspace 
 | `source_digest` | `(check_cancel = None, *, root = None)` | — | — |
 | `bind_source` | `(run, digest = source_digest)` | — | — |
 | `validate_results` | `(run, selected, managed)` | — | — |
+| `pretest_files` | `(package)` | — | The test files that the scripts run by ``pretest:run`` name. |
+| `partition_problems` | `(frontend, listed, shards)` | — | Why the parts would not run every test file of the tree exactly once. |
+| `list_test_files` | `(run, label, frontend, env, *, shard = None, check = True)` | — | Ask vitest for the test files of the whole suite or of one shard, relative to ``frontend``. |
+| `check_part_ran` | `(junit, listed, ran)` | — | Require that the report holds one suite for each listed file and no other; keep its totals. |
+| `run_frontend` | `(run, frontend, env, part, also, state, ran)` | — | Run the unit tests, lint and build; ``part`` limits the tests to one shard and adds one other step. |
 | `parse_args` | `()` | — | — |
 | `main` | `()` | — | — |

@@ -659,8 +659,65 @@ def test_ci_contract_selects_conditional_docs_and_full_jobs(tmp_path):
     assert full_checks == ["Change scope", "Packaging and contracts", "Backend (sqlite, heavy)",
                            "Backend (sqlite, rest)", "Backend (postgresql, heavy)", "Backend (postgresql, rest)",
                            "Backend (sqlite)", "Backend (postgresql)",
-                           "Frontend checks", "Browser and Android checks / Browser (trusted-local)",
+                           "Frontend checks (1 of 3)", "Frontend checks (2 of 3)", "Frontend checks (3 of 3)",
+                           "Browser and Android checks / Browser (trusted-local)",
                            "Browser and Android checks / Browser (managed)", "Source and build checks"]
+
+
+def test_the_aggregate_check_is_the_one_the_local_planner_pins():
+    import yaml
+    from app.cli.iteration_ci_jobs import SHARDED_AGGREGATE, digest
+
+    workflow = yaml.safe_load((Path(__file__).resolve().parents[2] / ".github/workflows/ci.yml").read_text())
+    assert digest(workflow["jobs"]["build"]) == SHARDED_AGGREGATE
+
+
+def _committed_jobs(docs_only, change=None):
+    """The jobs that a pull request with the committed workflows runs."""
+    import yaml
+    from app.cli.iteration_ci import _workflow_checks
+
+    root = Path(__file__).resolve().parents[2]
+
+    def read(path):
+        if not change or path != ".github/workflows/ci.yml":
+            return (root / path).read_bytes()
+        workflow = yaml.safe_load((root / path).read_bytes())
+        change(workflow["jobs"]["packaging"]["steps"])
+        return yaml.safe_dump(workflow, sort_keys=False).encode()
+
+    return _workflow_checks(read, ".github/workflows/ci.yml", lambda: docs_only)
+
+
+def _plan_committed_job(spec):
+    from app.cli.iteration_ci_jobs import execution_plan
+
+    root = Path(__file__).resolve().parents[2]
+    return execution_plan(spec, "b" * 40, "a" * 40, lambda path: (root / path).read_bytes())
+
+
+@pytest.mark.parametrize(("docs_only", "components"), [(False, 11), (True, 2)])
+def test_the_local_planner_plans_every_job_of_the_committed_workflows(docs_only, components):
+    from app.cli.iteration_ci_jobs import aggregate_components
+
+    jobs = _committed_jobs(docs_only)
+    plans = {name: _plan_committed_job(spec) for name, spec in jobs.items() if name not in aggregate_components(jobs)}
+    assert len(plans) == components
+    if not docs_only:
+        # A branch name of its own would let the local job fall back where the hosted one does not.
+        [roles] = [command.argv for command in plans["Packaging and contracts"].commands
+                   if any("build_agent_skills.py validate" in part for part in command.argv)]
+        assert "BRANCH_NAME=main" in roles
+
+
+@pytest.mark.parametrize(("change", "message"), [
+    (lambda steps: steps[2].update(uses="actions/setup-node@" + "0" * 40), "Unsupported local CI action"),
+    (lambda steps: steps[-1].update({"if": "failure()"}), "Unsupported step condition"),
+    (lambda steps: steps[-1].update(env={"WHO": "${{ github.actor }}"}), "Unsupported local CI expression"),
+])
+def test_the_local_planner_refuses_what_it_does_not_know(change, message):
+    with pytest.raises(Hold, match=message):
+        _plan_committed_job(_committed_jobs(False, change)["Packaging and contracts"])
 
 
 def _committed_classifier_job():

@@ -131,6 +131,18 @@ class FallbackRuleTests(RepositoryCase):
                 self.assertTrue(selector.is_shared_ground(path))
         self.assert_full({"backend/app/models/task.py": "X = 1\n"}, "shared ground")
 
+    def test_an_unknown_file_or_folder_selects_full(self) -> None:
+        for path in ("newtool/run.bin", "Makefile", "backend/requirements-extra.txt", "backend/tools/run.py"):
+            with self.subTest(path=path):
+                self.assert_full({path: "x = 1\n"}, f"outside the known areas: {path}")
+                self.base = _git(self.root, "rev-parse", "HEAD")
+
+    def test_deleting_an_unknown_file_selects_full(self) -> None:
+        self.base = self.change({"newtool/run.bin": "x"})
+        (self.root / "newtool/run.bin").unlink()
+        result = self.select(self.change({}))
+        self.assertEqual((result["mode"], result["reasons"]), ("full", ["outside the known areas: newtool/run.bin"]))
+
     def test_ordinary_paths_are_not_shared_ground(self) -> None:
         for path in ("backend/app/services/alpha.py", "frontend/src/a.ts", "docs/x.md"):
             with self.subTest(path=path):
@@ -267,6 +279,18 @@ class StaticSelectionTests(RepositoryCase):
         ):
             with self.subTest(path=path):
                 self.assertIn(path, selector.SMOKE_TESTS)
+
+    def test_every_reader_of_an_ambiguous_name_is_selected(self) -> None:
+        self.base = self.change({
+            "scripts/one/twin.py": "ONE = 1\n", "scripts/two/twin.py": "TWO = 2\n",
+            "backend/tests/test_twin.py": "import sys\nsys.path.insert(0, 'somewhere')\nimport twin\n",
+        })
+        for folder in ("one", "two"):
+            with self.subTest(folder=folder):
+                result = self.select(self.change({f"scripts/{folder}/twin.py": f"{folder.upper()} = 3\n"}))
+                self.assertEqual(result["mode"], "selected", result)
+                self.assertIn("backend/tests/test_twin.py", result["tests"])
+                self.base = _git(self.root, "rev-parse", "HEAD")
 
     def test_root_level_files_read_by_bare_name_are_traced(self) -> None:
         # README.md is not unique in the repository; .env.example starts with a dot
@@ -424,6 +448,37 @@ class WikiSelectionTests(RepositoryCase):
                 sys.modules["llm_wiki_cli"] = original
         self.assertEqual(result["mode"], "full")
         self.assertIn("llm-wiki unavailable", result["reasons"][-1])
+
+
+class RealCheckoutTests(unittest.TestCase):
+    """The rules against the files that are tracked here."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.repository = selector.Repository(selector.REPOSITORY_ROOT)
+        cls.tracked = selector.tracked_files(selector.REPOSITORY_ROOT)
+
+    def selected(self, path: str) -> set[str]:
+        return selector.selection_for(self.repository, {path: "M"})[0]
+
+    def test_shared_inputs_select_full(self) -> None:
+        folders = ("backend/app/schemas/", "backend/app/models/", "backend/app/migrations/")
+        shared = [path for path in self.tracked if path.startswith(folders)]
+        self.assertIn("backend/app/schemas/autonomy.py", shared)
+        for path in (*shared, "backend/app/authority.py", "backend/app/http_authority.py", "backend/requirements.lock",
+                     "backend/uv.lock", "backend/pyproject.toml", "backend/tests/conftest.py", ".github/workflows/ci.yml"):
+            with self.subTest(path=path), self.assertRaisesRegex(selector.FullSuite, "shared ground"):
+                self.selected(path)
+        # No rule names this one: the import graph reaches every test from it.
+        self.assertLessEqual(self.repository.tests, self.selected("backend/app/project_access.py"))
+
+    def test_every_tracked_file_is_in_a_known_area(self) -> None:
+        self.assertEqual([path for path in self.tracked if not selector.is_known(path)], [])
+
+    def test_known_areas_stay_selected(self) -> None:
+        for path in ("frontend/src/App.tsx", "Dockerfile.backend", "LICENSE"):
+            with self.subTest(path=path):
+                self.assertLess(len(self.selected(path)), len(self.repository.tests))
 
 
 if __name__ == "__main__":

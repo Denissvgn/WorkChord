@@ -103,4 +103,4 @@ flowchart LR
 | `seedDisplay.test` | import | [seedDisplay.test](../modules/seedDisplay.test.md) | — |
 | `savedViewDisplay` | type_reference | [seedDisplay](../modules/seedDisplay.md) | — |
 
-> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.
+> References: showing 12 of 21 logical references; 9 omitted by the 12-row generated summary limit.

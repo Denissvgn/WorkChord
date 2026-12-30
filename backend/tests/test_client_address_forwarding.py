@@ -78,19 +78,8 @@ def warning_state():
     session_service.reset_untrusted_proxy_warning()
 
 
-@pytest.fixture
-def session_logger_enabled():
-    # Alembic's fileConfig, run by a migration test earlier in the same process,
-    # disables loggers that already exist; this test reads this module's log.
-    logger = session_service.logger
-    disabled = logger.disabled
-    logger.disabled = False
-    yield logger
-    logger.disabled = disabled
-
-
 async def test_untrusted_private_proxy_sets_the_warning_once_without_changing_the_address(
-    trust, warning_state, session_logger_enabled, caplog: pytest.LogCaptureFixture
+    trust, warning_state, caplog: pytest.LogCaptureFixture
 ) -> None:
     trust()
     caplog.set_level("WARNING", logger=session_service.__name__)
@@ -289,15 +278,15 @@ server {
 def _write_certificate(directory: Path) -> None:
     key = ec.generate_private_key(ec.SECP256R1())
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, SERVER_NAME)])
-    now = datetime.datetime.now(datetime.timezone.utc)
     certificate = (
         x509.CertificateBuilder()
         .subject_name(name)
         .issuer_name(name)
         .public_key(key.public_key())
         .serial_number(x509.random_serial_number())
-        .not_valid_before(now - datetime.timedelta(minutes=5))
-        .not_valid_after(now + datetime.timedelta(days=1))
+        # Fixed years: a container checks the certificate with the machine's clock, this process with its own.
+        .not_valid_before(datetime.datetime(2020, 1, 1, tzinfo=datetime.timezone.utc))
+        .not_valid_after(datetime.datetime(2049, 12, 31, tzinfo=datetime.timezone.utc))
         .add_extension(x509.SubjectAlternativeName([x509.DNSName(SERVER_NAME)]), critical=False)
         .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
         .sign(key, hashes.SHA256())

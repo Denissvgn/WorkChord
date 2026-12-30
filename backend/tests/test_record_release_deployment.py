@@ -1,12 +1,17 @@
 """The self-hosted acceptance flow records only safe facts of an accepted deployment on its release."""
 
+from pathlib import Path
 from hashlib import sha256
 import io
 import json
+import sys
 
 import pytest
 
-from scripts.server import record_release_deployment as recorder
+# CI puts only backend/ on the path, and the order of collection must not decide what imports.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from scripts.server import record_release_deployment as recorder  # noqa: E402
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
 from tests.test_managed_authority import client, managed_store  # noqa: F401
 
