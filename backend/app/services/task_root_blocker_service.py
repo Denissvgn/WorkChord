@@ -2,11 +2,7 @@
 from sqlalchemy import select
 
 from app.models.task import Task, TaskDependency
-from app.services.language_service import (
-    localized,
-    resolve_runtime_ui_language,
-    task_requires_schedule_message,
-)
+from app.services.language_service import localized, resolve_runtime_ui_language
 
 MAX_CHAIN_DEPTH = 50
 MAX_TASKS_VISITED = 500
@@ -122,9 +118,10 @@ class TaskRootBlockerService:
                                  f"Поставочная предпосылка не готова ({code})."))
             return self._result(task, code, message, hold.get("next_action") or message)
         if not task.start_date or not task.end_date:
+            from app.services.task_status_service import schedule_refusal
             return self._result(task, "execution_dates_missing",
                 localized(language, "This task has no scheduled execution dates.", "У задачи не запланированы сроки исполнения."),
-                task_requires_schedule_message(language))
+                await schedule_refusal(self.db, task, language, root_blocker=True))
         return None
 
     async def _postponed(self, task, language):

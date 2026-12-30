@@ -181,7 +181,8 @@ async def test_reading_the_overflow_names_its_cause_without_refusing_status_chan
         assert issue["code"] == "committed_capacity_exceeded" and issue["dates"] == [FIRST.isoformat()]
         assert issue["message"].startswith("Argon's saved commitments exceed productive capacity on 2027-01-04.")
         assert issue["message"].endswith("A schedule that adds no work on those days can still be published.")
-        assert await auto_schedule_blockers(read, iteration.id) == []
+        state = await auto_schedule_blockers(read, iteration.id)
+        assert (state.read, state.blockers, state.over_capacity) == (True, [], True)
 
 
 @database_engines

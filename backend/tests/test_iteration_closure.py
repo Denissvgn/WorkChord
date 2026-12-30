@@ -364,7 +364,7 @@ async def overallocation(api, iteration_id):
 async def test_overallocation_offers_closing_an_iteration_whose_work_is_all_terminal(
     db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch
 ):
-    from app.services.language_service import task_requires_schedule_message
+    from app.services.language_service import schedule_next_step_message
 
     db = db_session
     await managed(db, db_session_factory, monkeypatch)
@@ -388,8 +388,8 @@ async def test_overallocation_offers_closing_an_iteration_whose_work_is_all_term
     assert (rows[finished.iteration_id]["closable"], rows[finished.iteration_id]["revision"],
             rows[finished.iteration_id]["can_close"]) == (True, revision, True)
     assert issue["message"].startswith("All work in Pi January is finished: close it to release the capacity")
-    english = task_requires_schedule_message("en", [issue])
-    russian = task_requires_schedule_message("ru", [issue])
+    english, russian = (schedule_next_step_message(
+        language, refused=True, may_edit=True, may_schedule=True, blockers=[issue]) for language in ("en", "ru"))
     assert "All work is finished in Pi January: close it to release the capacity." in english
     assert "Вся работа завершена в итерациях: Pi January; закройте их" in russian
     async with reader() as api:
