@@ -11,6 +11,7 @@ Use this reference to route definition-ready work, create an ordered dispatch, s
 - [Give each lane its own resources](#give-each-lane-its-own-resources)
 - [Order assigned work](#order-assigned-work)
 - [Schedule and re-read](#schedule-and-re-read)
+- [Forecast elapsed time](#forecast-elapsed-time)
 - [Add urgent work during an active iteration](#add-urgent-work-during-an-active-iteration)
 - [When a transition is refused](#when-a-transition-is-refused)
 - [Supervise delivery](#supervise-delivery)
@@ -562,6 +563,165 @@ an externally relied-on scope/date/release commitment only as a last resort and
 only after the commitment owner approves it durably. Never trade away required
 acceptance, security verification, vacations, or dependency truth to make dates
 appear feasible.
+
+## Forecast elapsed time
+
+A calculated schedule says which working days a task holds, not how long its
+delivery takes. Keep four things apart, and never offer effort as a delivery
+promise:
+
+| Quantity | What it is |
+| --- | --- |
+| Productive effort | `effort_hours`, which capacity and the schedule consume |
+| Reserved dates | The calculated whole working days. A row gives each working date to one task, so N planned tasks on one row reserve at least N days, however short they are |
+| Elapsed work | Clock time in which a stage runs |
+| Waiting | Clock time in which something is awaited and no stage runs |
+
+A reserved date promises no completion on that day, and on a server that follows
+actual starts a task may begin before it (see [Start order and
+dates](#start-order-and-dates)). Report provider usage (tokens, quota, cost)
+apart from time, and derive neither from the other.
+
+Forecast a range with its assumptions, not a date:
+
+1. **Count batches.** For a forecast, a batch is the work that gets one CI run
+   (or the project's own check run) and one review together. This is a unit of
+   counting, not a rule for how to deliver.
+2. **Take recorded times.** For each stage, note the lowest and highest value of
+   comparable finished runs, and how many there are: the same project and kind of
+   work, the same supervision, and for preparation the same client, model and
+   effort level. The stages are preparation (with any local qualification), CI,
+   review (waiting for the reviewer included), merge, main checks, and deployment
+   where the batch is deployed. Without an observation write "not observed". Do
+   not use the figure of another runtime or kind of supervision in its place, and
+   do not turn effort hours into minutes.
+3. **Add up one batch:** preparation + review rounds × (CI + review) + (review
+   rounds − 1) × fix + merge and main checks, and deployment where it applies. A
+   fix is the preparation between two rounds. Work done side by side counts as its
+   longest lane, work done in turn as its sum. The low end takes the low values
+   and the fewest rounds observed, the high end the high values and the most
+   rounds observed.
+4. **Put the batches together.** Two overlap only where they share nothing. One
+   reviewer, one supplier limit, one exclusive resource or merging one at a time
+   makes one wait for the other. A batch that overlaps a merged one also needs
+   the base refreshed, another CI run and a confirmation (see [Check the base
+   before you merge](verification-rework-and-recovery.md#check-the-base-before-you-merge)).
+5. **Name each delay apart:**
+   - a result is ready and no client takes it up (closed client, session limit,
+     nobody watching);
+   - a supplier limit that several workers share holds them until it resets;
+   - the reviewer is busy with other reviews (part of review time, and shown apart
+     only where it was recorded apart);
+   - a CI run waits in its queue before it starts.
+
+   Compare supervised delivery (a coordinator or a person hands on each step)
+   with autonomous delivery (agents take the next step from their queue) only
+   where both were observed.
+6. **State the forecast with its limits** in the [project
+   update](verification-rework-and-recovery.md#publish-project-updates): the
+   range, its assumptions, what would change it, and each part that is not
+   observed and comes on top. The high end is not a ceiling.
+
+Revise the forecast when a review round is added, a wait appears, or the
+reviewer, worker or scope changes. Put the observed values in place of the
+finished stages, keep ranges for the rest, and keep the earlier forecast with the
+reason for the change. Where the server offers a delivery-time read, take the
+recorded stage times from it. It leaves an unknown value empty, never zero, and
+calls time with no recorded fact unexplained, not a wait.
+
+### Worked example: two batches with equal effort
+
+Example only: the figures are invented and are no rate of any model or project.
+A working day has 8 hours and each row keeps 20 percent for other duties, which
+leaves 6.4 productive hours. Each batch is four tasks of 2 hours, 8 hours of
+effort, in one pull request, and a coordinator hands on each step.
+
+- Batch A: worker 1 on runtime X and worker 2 on runtime Y take two tasks each,
+  side by side. Each row reserves 2 working days, the same two.
+- Batch B: worker 1 takes all four tasks. Its row reserves 4 working days.
+
+Recorded in comparable finished work, in minutes:
+
+| Observed | Low to high | From |
+| --- | --- | --- |
+| Preparation of one task, runtime X | 15–30 | 6 tasks |
+| Preparation of one task, runtime Y | 30–45 | 4 tasks |
+| One CI run with its queue | 30–40 | 8 runs |
+| One review round, reviewer free | 20–60 | 7 rounds |
+| One review round, reviewer shared and busy | 120–180 | 3 rounds |
+| One fix between two review rounds | 20–30 | 3 fixes |
+| Merge and main checks of one batch | 30–40 | 5 batches |
+| Review rounds of one batch | 1–2 | 5 batches |
+| A ready result until someone takes it up | not observed | none |
+
+The reviewer of batch A is free, the reviewer of batch B is busy:
+
+| Forecast | Batch A | Batch B |
+| --- | --- | --- |
+| Preparation | 60–90 (the longer lane: worker 1 has 2 × 15–30 = 30–60, worker 2 has 2 × 30–45 = 60–90) | 60–120 (4 × 15–30) |
+| CI, 1 to 2 runs | 30–80 | 30–80 |
+| Review, 1 to 2 rounds | 20–120 | 120–360 |
+| Fix, 0 to 1 | 0–30 | 0–30 |
+| Merge and main checks | 30–40 | 30–40 |
+| Ready results until taken up | not observed | not observed |
+| Total | 140–360, plus what is not observed | 240–630, plus what is not observed |
+
+A reserves 2 working days and B reserves 4, yet both forecasts count hours. This
+is no contradiction: the calendar gives each working date of a row to one task,
+while the forecast counts the minutes until the batch is merged, checked and
+accepted, and neither promises completion on the same day. The effort is equal.
+B's range is higher mostly because its reviewer is busy, and also because one
+worker prepares all four tasks in turn. The example has one review of each whole
+batch; where members are reviewed on their own first, or an integration step
+combines them, add those as stages.
+
+Revision: the first review of batch B asks for changes after 285 minutes
+(preparation 100, one CI run 35, one review round 150). Still to come are one fix
+20–30, one CI run 30–40, one review round 120–180, and merge and main checks
+30–40, together 200–290; no third round was observed. The revised forecast is
+485–575 minutes, plus what is not observed. It replaces 240–630; keep both.
+
+### Record forecast against observed
+
+When the work is accepted, compare it with the forecast and put the record in the
+final project update of [Close a
+release](verification-rework-and-recovery.md#close-a-release), or, outside a
+release, in the update that reports the delivery.
+
+- Compare stage by stage, and preparation by worker or profile.
+- A value nobody recorded is `unknown`, never zero and never copied from the
+  forecast. Its difference and cause are then `unknown` too.
+- Give a cause only with its evidence, and say what to measure next.
+
+```text
+Batch:                      Supervision:
+Effort planned:             Reserved dates:             Actual dates:
+Forecast (date, assumptions):
+Revised (date, reason):
+| Stage or wait, worker | Forecast | Observed | Difference | Cause and evidence | Measure next |
+Whole batch, until merged, checked and accepted (forecast, observed):
+Provider usage by worker (not a time):
+```
+
+Batch A of the example, in minutes. Supervision: coordinator. Effort planned 8
+hours, 2 working days reserved on each row.
+
+| Stage or wait, worker | Forecast | Observed | Difference | Cause and evidence | Measure next |
+| --- | --- | --- | --- | --- | --- |
+| Preparation, worker 1 (beside worker 2) | 30–60 | 40 | within | – | – |
+| Preparation, worker 2 (the longer lane) | 60–90 | 130 | 40 above | A local check failed and was fixed before submission (run record) | Local qualification apart from preparation |
+| CI, 2 runs | 30–80 | 75 | within | – | – |
+| Review, 2 rounds | 20–120 | 90 | within | Second round: one criterion was not proven (verdict) | – |
+| Fix, 1 | 0–30 | 25 | within | – | – |
+| Merge and main checks | 30–40 | 35 | within | – | – |
+| A ready result until taken up | not observed | unknown | unknown | unknown | When each result was ready and when it was taken up |
+| Unexplained | not forecast | 65 | not forecast | unknown: nothing was recorded | The same two times |
+| Whole batch, until merged, checked and accepted | 140–360 | 420 | 60 above | Worker 2's preparation, and 65 minutes of unknown cause | – |
+
+Recorded stages add up to 130 + 75 + 90 + 25 + 35 = 355 minutes, since worker 1's
+40 ran beside worker 2's 130. The other 420 − 355 = 65 minutes are unexplained.
+Provider usage, apart: worker 1 reported it; worker 2 sent no report, so it is
+`unknown`.
 
 ## Add urgent work during an active iteration
 

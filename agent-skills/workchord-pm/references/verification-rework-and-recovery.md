@@ -667,6 +667,8 @@ through the iteration CLI above.
 8. **List what stays open.** Publish a final project update that lists what
    stays open with its owner: unaccepted tasks, filed defects, held approvals,
    follow-up tasks, and residuals from evidence records.
+   When a forecast was given, include its [record against the observed
+   times](assignment-scheduling-and-delivery-control.md#record-forecast-against-observed).
 
 Closing tasks depend on each other only where one needs the other's result: the
 cut needs the final confirmation and a green base, the tag needs the cut and the

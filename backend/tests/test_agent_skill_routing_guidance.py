@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import date, timedelta
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -30,6 +31,7 @@ from app.schemas.agent import (
 )
 from app.server_features import SERVER_FEATURES
 from app.services import delivery_merge_gate
+from app.services.scheduler_service import MemberSchedule
 from app.schemas.agent_routing import (
     AgentRoutingPreviewCreate,
     TaskRoutingAssessmentCommand,
@@ -1047,3 +1049,119 @@ async def test_urgent_work_guidance_matches_the_server() -> None:
     for code in ("brief_evidence_stale", "capacity_adjustment_in_use", "capacity_owner_missing",
                  "committed_capacity_exceeded", "task.execution_planning_window"):
         assert code in server and f"`{code}`" in procedure + changes, code
+
+
+def _forecast_guidance() -> tuple[str, str, str]:
+    """The forecasting method, its worked example, and the record of forecast against observed."""
+    scheduling = _read("agent-skills/workchord-pm/references/assignment-scheduling-and-delivery-control.md")
+    section = scheduling.split("\n## Forecast elapsed time\n")[1].split("\n## ")[0]
+    method, rest = section.split("\n### Worked example: two batches with equal effort\n")
+    example, record = rest.split("\n### Record forecast against observed\n")
+    return method, example, record
+
+
+def _table(text: str, header: str) -> dict[str, list[str]]:
+    """The rows of the Markdown table under the last ``header``, by their first cell."""
+    lines = text.split(header + "\n")[-1].split("\n\n")[0].splitlines()[1:]
+    rows = [[cell.strip() for cell in line.strip("|").split("|")] for line in lines]
+    return {row[0]: row[1:] for row in rows}
+
+
+def _span(cell: str) -> tuple[int, int]:
+    low, high = re.match(r"(\d+)–(\d+)", cell).groups()
+    return int(low), int(high)
+
+
+def _reserved_days(rows: int, tasks_per_row: int) -> int:
+    """Working days the scheduler reserves for 2-hour tasks on rows with 6.4 productive hours a day."""
+    days = [date(2027, 3, 1) + timedelta(days=offset) for offset in range(14)]
+    used = set()
+    for member_id in range(rows):
+        row = MemberSchedule(member_id=member_id, member_name="row", capacity_days=10,
+                             working_dates=[day for day in days if day.weekday() < 5], productivity_factor=0.8)
+        for task_id in range(tasks_per_row):
+            start = row.find_uninterrupted_slot(days[0], 1)
+            used.update(row.allocate(start, 1, task_id, required_hours=2.0))
+    return len(used)
+
+
+@pytest.mark.contract
+def test_forecast_example_can_be_recomputed_from_the_figures_it_states() -> None:
+    _, example, record = _forecast_guidance()
+    observed = _table(example, "| Observed | Low to high | From |")
+    forecast = _table(example, "| Forecast | Batch A | Batch B |")
+    figure = lambda name: _span(observed[name][0])
+    times = lambda count, span: (count * span[0], count * span[1])
+    add = lambda *spans: (sum(low for low, _ in spans), sum(high for _, high in spans))
+
+    x, y = figure("Preparation of one task, runtime X"), figure("Preparation of one task, runtime Y")
+    ci, fix = figure("One CI run with its queue"), figure("One fix between two review rounds")
+    merge, rounds = figure("Merge and main checks of one batch"), figure("Review rounds of one batch")
+    lane_x, lane_y = times(2, x), times(2, y)
+    preparation = ((max(lane_x[0], lane_y[0]), max(lane_x[1], lane_y[1])), times(4, x))
+    review = (figure("One review round, reviewer free"), figure("One review round, reviewer shared and busy"))
+    totals = []
+    for column in (0, 1):
+        stages = {
+            "Preparation": preparation[column],
+            "CI, 1 to 2 runs": (rounds[0] * ci[0], rounds[1] * ci[1]),
+            "Review, 1 to 2 rounds": (rounds[0] * review[column][0], rounds[1] * review[column][1]),
+            "Fix, 0 to 1": ((rounds[0] - 1) * fix[0], (rounds[1] - 1) * fix[1]),
+            "Merge and main checks": merge,
+        }
+        for name, span in stages.items():
+            assert _span(forecast[name][column]) == span, (name, column)
+        totals.append(add(*stages.values()))
+        assert _span(forecast["Total"][column]) == totals[column]
+        assert forecast["Total"][column].endswith("plus what is not observed")
+    assert totals == [(140, 360), (240, 630)]
+
+    # Equal effort, but the task count per row decides the reserved days.
+    flat = " ".join(example.split())
+    assert "Each batch is four tasks of 2 hours, 8 hours of effort" in flat
+    assert f"Each row reserves {_reserved_days(2, 2)} working days, the same two." in flat
+    assert f"Its row reserves {_reserved_days(1, 4)} working days." in flat
+    assert "neither promises completion on the same day" in flat
+
+    revision = flat.split("Revision:")[1]
+    spent = [int(value) for value in re.search(
+        r"\(preparation (\d+), one CI run (\d+), one review round (\d+)\)", revision).groups()]
+    rest = add(fix, ci, review[1], merge)
+    assert f"after {sum(spent)} minutes" in revision and f"together {rest[0]}–{rest[1]}" in revision
+    assert f"revised forecast is {sum(spent) + rest[0]}–{sum(spent) + rest[1]} minutes" in revision
+
+    rows = _table(record, "| Stage or wait, worker | Forecast | Observed | Difference | Cause and evidence | Measure next |")
+    unexplained = int(rows.pop("Unexplained")[1])
+    whole = rows.pop("Whole batch, until merged, checked and accepted")
+    assert rows.pop("A ready result until taken up")[:3] == ["not observed", "unknown", "unknown"]
+    for name, (planned, actual, difference, *_) in rows.items():
+        low, high = _span(planned)
+        above = int(actual) - high
+        assert difference == (f"{above} above" if above > 0 else "within") and int(actual) >= low, name
+    assert [_span(rows[name][0]) for name in ("Preparation, worker 1 (beside worker 2)",
+            "Preparation, worker 2 (the longer lane)")] == [lane_x, lane_y]
+    recorded = sum(int(row[1]) for name, row in rows.items() if not name.startswith("Preparation, worker 1"))
+    assert _span(whole[0]) == totals[0]
+    assert int(whole[1]) == recorded + unexplained
+    assert whole[2] == f"{int(whole[1]) - totals[0][1]} above"
+    assert f"{int(whole[1])} − {recorded} = {unexplained} minutes are unexplained" in " ".join(record.split())
+
+
+@pytest.mark.contract
+def test_forecast_keeps_unrecorded_values_unknown_and_delays_and_usage_apart() -> None:
+    method, _, record = (" ".join(part.split()) for part in _forecast_guidance())
+    assert "never offer effort as a delivery promise" in method
+    assert 'Without an observation write "not observed".' in method
+    assert "Do not use the figure of another runtime or kind of supervision in its place" in method
+    assert "do not turn effort hours into minutes" in method
+    assert "Report provider usage (tokens, quota, cost) apart from time" in method
+    delays = method.split("**Name each delay apart:**")[1].split("6. **State the forecast")[0]
+    for delay in ("no client takes it up", "supplier limit", "reviewer is busy", "waits in its queue"):
+        assert delay in delays, delay
+    assert "only where both were observed" in delays
+    assert "preparation by worker or profile" in record
+    assert "is `unknown`, never zero and never copied from the forecast" in record
+    assert "Give a cause only with its evidence, and say what to measure next." in record
+    recovery = _read("agent-skills/workchord-pm/references/verification-rework-and-recovery.md")
+    closing = recovery.split("8. **List what stays open.**")[1].split("\n\n")[0]
+    assert "#record-forecast-against-observed" in closing
