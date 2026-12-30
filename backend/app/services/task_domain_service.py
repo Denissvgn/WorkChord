@@ -181,7 +181,8 @@ async def release_execution(db, task, reason, *, expected_claim_generation, expe
     actor_ids = {item.actor_id for item in hints} | {run.actor_id for run in run_hints}
     if task.claimed_by:
         actor_ids.add(task.claimed_by)
-    actors = list((await db.scalars(select(AgentActor).where(AgentActor.id.in_(actor_ids)).order_by(AgentActor.id).with_for_update())).all())
+    # Not FOR UPDATE: an event of the worker holds the task and then names its agent.
+    actors = list((await db.scalars(select(AgentActor).where(AgentActor.id.in_(actor_ids)).order_by(AgentActor.id).with_for_update(key_share=True))).all())
     assignments, runs = await domain.ownership(task.id, lock=True)
     live = bool(assignments or runs or task.claimed_by is not None)
     if live and (expected_claim_generation != task.claim_generation

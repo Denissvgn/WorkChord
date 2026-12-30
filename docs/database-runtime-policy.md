@@ -7,15 +7,75 @@ both dialects and to a real PostgreSQL server when `POSTGRES_ADMIN_URL` is set.
 
 ## Global lock order
 
-Any transaction that needs more than one mutable row class acquires locks in
-this order and never discovers an earlier key by first locking a later row:
+Any transaction that needs more than one mutable row class must acquire locks in
+this order and must never discover an earlier key by first locking a later row:
 
+0. the shared planning row (`PlanningState`), when the command changes the plan;
 1. aggregate root: `Project`, then `Iteration`;
 2. `Task`, ordered by primary key;
 3. `AgentActor`, ordered by primary key;
 4. `AgentTaskAssignment`, ordered by primary key;
 5. `AgentRun`, ordered by primary key;
 6. command/idempotency/event rows created by the transaction.
+
+A new row that names a project, iteration, task, agent or run locks that row on
+PostgreSQL (`FOR KEY SHARE`). For an iteration this counts in the order. A
+project may be named last, because no command locks a project `FOR UPDATE` and
+then asks for an iteration or a task.
+
+Usage reports, comments and subscriptions, time entries with a task, task
+events, run events and run sessions do not take the planning row:
+
+- A usage report locks its task, the task's iteration and the one that its
+  record names before its agent and the run. It waits for one of these rows only
+  while it holds none of the others: it takes each further one only if it is
+  free.
+- A comment, time entry or task event takes the task. A run event or session
+  takes the run. What their new rows name comes last.
+- A run event or session may name its task and agent last, because the commands
+  that lock a run after a task or an agent lock those for no key update, and a
+  deletion does the same until the runs are detached.
+- A run event, a run session, the older run end and a blocker event do not take
+  the planning row; each calls `before_table_locks` before it locks a row,
+  because a dispatch locks the tables of tasks and runs.
+
+A planning command may lock the project after iterations and tasks; it does so
+for no key update. It keeps the agents and profiles of a team still with
+`FOR SHARE`.
+
+These places differ from the order and can still deadlock in the named case:
+
+- Attesting review evidence locks the task and then keeps the project
+  `FOR SHARE`. A planning command can hold that project and wait for the task.
+- Applying the reconciliation of a planning window locks the task and then keeps
+  the project `FOR SHARE`. Called by anyone but a PM agent, it can deadlock with
+  a planning command that holds the project and waits for the task or its
+  iteration, and with a dispatch, which holds the task tables against writers.
+  Called by a PM agent it cannot, because its sign-in takes the planning row
+  first.
+- Removing an agent team locks its agents one after the other, each after the
+  tasks it holds. A late usage report of one agent can meet it when the task has
+  passed to another member of the team.
+- The team directory cleanup releases an agent's work and then takes the agent
+  out of its other iterations. A late usage report of that agent for a task in
+  one of them can meet it.
+- A usage report on an API supplier account that arrives long after its run ended
+  can deadlock with another report and with a run start on that account: each of
+  those books the ended run while it holds the account, and the late report
+  holds that run and waits for the account.
+- Merging a profile writes the tasks that the merged profile owns after it locked
+  the agents of that profile. A usage report of such an agent can meet it when
+  the task is in no iteration. The API does not accept the profile of an agent as
+  the owner of a task, so this needs an owner that was saved in another way.
+
+Four places take an iteration after a task of another iteration: dependents
+that a command reaches in another iteration, a merged pull request that names
+tasks of several iterations, draining, disabling or removing an agent with work
+in several iterations, and the team directory cleanup, which releases an
+agent's work and then takes the agent out of its other iterations. They hold
+the planning row, so they exclude each other, and a usage report that needs
+such an iteration waits for it only while it holds neither the task nor another
+iteration.
 
 Independent aggregates (`TeamMemberProfile` preset creation, `TriageItem`, and
 `OutboundWebhookDelivery`) lock only their own row class. If a future command
@@ -24,14 +84,20 @@ this order and add a deadlock/race test before merging. Multi-row sets always
 use ascending primary-key order. Queue selection is
 `next_retry_at NULLS FIRST, created_at NULLS LAST, id`.
 
-Current `FOR UPDATE` inventory:
+Current row lock inventory:
 
 | Area | Locked rows | Enforcement |
 | --- | --- | --- |
 | Task dependency/tree mutation | `Iteration -> Task` | `TaskService` locks the iteration aggregate before the task row |
 | Task context revision | `Task` | `task_context_revision_service.lock_task_context` |
-| Atomic assignment/work lifecycle | `Task -> AgentActor -> AgentTaskAssignment -> AgentRun` | ordered helpers in `AgentWorkService` |
-| Legacy claim/event/run lifecycle | `Task` or `AgentRun` | focused transitions in `AgentService`; live uniqueness indexes are the final fence |
+| Atomic assignment/work lifecycle | `PlanningState -> Iteration -> Task -> AgentActor -> AgentTaskAssignment -> AgentRun` | ordered helpers in `AgentWorkService`; the task and the agents `FOR NO KEY UPDATE` |
+| Usage report | `Iteration[id...] [FOR KEY SHARE] and Task -> AgentActor [FOR SHARE] -> AgentRun -> SupplierAccount` | `lock_task_after_iteration`, which waits for the first of its rows and takes the others `NOWAIT`; the task `FOR NO KEY UPDATE` |
+| Comment, subscription | `Task` | an update that changes nothing, in `DiscussionService.task` |
+| Time entry with a task | `Principal -> Task` | updates that change nothing, in `TimeEntryService` |
+| Task event | `Task` | `AgentService.append_task_event` |
+| Run event, run session, older run end | `AgentRun` | `AgentService`, after `before_table_locks` |
+| Legacy claim lifecycle | `Task` | focused transitions in `AgentService`; live uniqueness indexes are the final fence |
+| Deletion of tasks | `Task[id...]`, then their runs and assignments | `lock_deleted_tasks`, before every flush that deletes a task |
 | Planning preview/apply | `PlanningState -> Iteration -> Calendar[id...] [FOR SHARE] -> Task[id...] -> TaskDependency[id...] -> TeamMember[id...] -> Vacation[id...]` | The planning revision serializes shared capacity inputs. The PM command scopes its work rows to the authorized iteration. |
 | Dated capacity adjustment | `PlanningState -> Iteration[id...] -> TeamMember -> TeamMemberCapacityAdjustment[active...] -> Task[id...] -> AgentTaskAssignment[id...]` | The planning revision serializes it with schedules and dispatch. The row's tasks on reduced dates are locked, without a version change, before their live assignments are read to refuse a reduction under issued work. |
 | Capacity transfer | `PlanningState -> Iteration[id...] -> TeamMember[id...] -> TeamMemberCapacityAdjustment[active...] -> Task[id...] -> AgentTaskAssignment[id...]` | One command reserves the planning scope of every row it changes, then locks the rows and their active adjustments in ID order. Each row whose capacity is lowered has its tasks on those dates locked, without a version change, before their live assignments are read. |
@@ -44,6 +110,10 @@ SQLite ignores `SELECT FOR UPDATE`. Its compatibility path may use a no-op
 write only inside an explicit `dialect.name == "sqlite"` branch to reserve the
 single writer. PostgreSQL paths never classify or retry SQLite "database is
 locked" messages.
+
+`lock_backlog_project` excludes every other planning command and every change of
+the project row. It does not exclude a new row that names the project, such as
+an audit entry or a time entry.
 
 The iteration row is the schedule aggregate root. Its `FOR UPDATE` lock fences
 new task and team-member foreign keys for that iteration; existing task,

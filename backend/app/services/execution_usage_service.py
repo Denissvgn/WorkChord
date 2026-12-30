@@ -6,10 +6,10 @@ from decimal import Decimal, localcontext
 import hashlib
 import json
 
-from sqlalchemy import select, update
+from sqlalchemy import select
 
 from app.authority import AuthorityError, internal_authority, require_project
-from app.commands import atomic_command
+from app.commands import atomic_command, lock_task_after_iteration
 from app.models.agent import AgentActor, AgentRun
 from app.models.delivery_observation import DeliveryObservation
 from app.models.execution_usage import ExecutionUsageRecord
@@ -101,14 +101,19 @@ class ExecutionUsageService:
     @atomic_command
     async def write(self, actor, run_id, data: ExecutionUsageWrite):
         hint = await self._run(actor, run_id)
-        task = await self.db.scalar(select(Task).where(Task.id == hint.task_id).with_for_update().execution_options(populate_existing=True)) if hint.task_id is not None else None
-        if task is None:
+        # Keep the same Iteration -> Task -> Actor -> Run order as execution commands.
+        identity = run_identity(hint)
+
+        async def recorded_iteration(iteration_id):
+            # A correction stays in the iteration of the report that it corrects.
+            latest = (await self.db.execute(select(ExecutionUsageRecord.iteration_id).where(ExecutionUsageRecord.run_identity == identity)
+                .order_by(ExecutionUsageRecord.sequence.desc()).limit(1))).first()
+            return latest.iteration_id if latest else iteration_id
+
+        if hint.task_id is None or not await lock_task_after_iteration(self.db, hint.task_id, recorded_iteration):
             raise LookupError("Run task scope is unavailable")
-        # Keep the same Task -> Actor -> Run order as execution commands.
-        # SQLite reserves the already-visible task before rechecking ownership.
-        with internal_authority(self.db):
-            await self.db.execute(update(Task).where(Task.id == task.id).values(id=Task.id, updated_at=Task.updated_at).execution_options(synchronize_session=False))
-        fresh_actor = await self.db.scalar(select(AgentActor).where(AgentActor.id == actor.id).with_for_update().execution_options(populate_existing=True))
+        # FOR SHARE keeps the agent as it is; a report does not change it, and team checks of planning commands share it.
+        fresh_actor = await self.db.scalar(select(AgentActor).where(AgentActor.id == actor.id).with_for_update(read=True).execution_options(populate_existing=True))
         if fresh_actor is None or not fresh_actor.enabled:
             raise AgentPermissionError("Usage reporter is disabled or unavailable")
         authority = self.db.info.get("authority")
@@ -116,9 +121,9 @@ class ExecutionUsageService:
             from app.services.identity_service import IdentityService
             self.db.info["authority"] = await IdentityService(self.db).actor_context(fresh_actor, source=authority.source)
         run = await self._run(fresh_actor, run_id, writing=True)
-        if run.task_id != task.id:
+        if run.task_id != hint.task_id:
             raise AgentConflictError("Run task scope changed while reserving usage")
-        task = await self.db.scalar(select(Task).where(Task.id == task.id).execution_options(populate_existing=True))
+        task = await self.db.scalar(select(Task).where(Task.id == run.task_id).execution_options(populate_existing=True))
         if task is None:
             raise LookupError("Run task scope is unavailable")
         identity = run_identity(run)

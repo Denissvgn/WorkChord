@@ -18,6 +18,15 @@ for example to run migrations.
 gets its own copy of one SQLite file per test process that already holds the
 mapped schema.
 
+The requests that a test sends are also checked for the order in which they
+lock rows, up to the commit at their end (`tests/support/lock_order.py`). A test
+that fails with "Rows locked in the wrong order" names the route and the
+statements. The check knows seven rules; the top of that file says which, and
+which wrong orders it does not notice. The order is in
+`docs/database-runtime-policy.md`. To let two requests meet at a chosen lock
+without depending on speed, use `tests/support/lock_races.py`; see
+`tests/test_row_lock_races.py`.
+
 Tests that drive the iteration CLI as a separate process start it with
 `tests/support/preloaded_cli.py`. `PreloadedCli` forks each process from a
 server that has already imported the CLI, which saves over a second per call;

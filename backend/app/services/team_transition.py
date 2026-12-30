@@ -59,7 +59,8 @@ class TeamTransition:
         for model, mappings, attr in ((Project, data.projects, "team_override_id"),
                                       (Initiative, data.initiatives, "team_id")):
             for key, target in sorted(mappings.items()):
-                scope = await db.get(model, key, populate_existing=True, with_for_update=True)
+                # The update below goes on to iterations and tasks; see resolve_project_team for the strength.
+                scope = await db.get(model, key, populate_existing=True, with_for_update={"key_share": True})
                 team = await db.get(OperatingTeam, target, populate_existing=True, with_for_update=True)
                 if scope is None or team is None or team.archived:
                     raise ValueError("Choose an existing scope and active team.")
