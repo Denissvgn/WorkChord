@@ -613,7 +613,7 @@ check script. Then open them and try what either list lacks:
 
 Before you call a remark optional hardening, compare it with the words of each
 criterion and of the contract it relies on, as in [Classify each
-finding](#classify-each-finding). When a candidate repairs a finding, look for the
+finding](#classify-each-finding). For a repair, look for the
 same fault elsewhere.
 
 ### Challenge the evidence

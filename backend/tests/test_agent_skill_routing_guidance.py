@@ -1589,9 +1589,11 @@ def test_worker_lists_the_missing_cases_before_the_first_edit() -> None:
     for part in ("Every value the code can hold", "empty and missing included",
                  "every writer (other clients, imports, restores, jobs)", "the orders in which they can act",
                  "also between two reads behind one decision",
-                 "changes undone again", "two quick actions, which must end as they would slowly",
+                 "changes undone again", "two quick actions beside the same two given slowly",
                  "records older than a new field"):
         assert part in state, part
+    # What to compare is listed; how it must end comes from the criteria.
+    assert "must end" not in state
     assert "turn exceptions round: refused or unknown unless a named fact proves otherwise" in rows[
         "Follows a rule with conditions or exceptions"]
     assert 'do not mean "not known"' in rows["Shows a value that can be missing"]
@@ -1635,6 +1637,9 @@ def test_worker_lists_the_missing_cases_before_the_first_edit() -> None:
     fields = {name: 1 for name in ("assignment_id", "run_id", "claim_generation", "expected_task_version")}
     submit = AgentWorkSubmit(**fields, claim_id="c" * 16, summary="done", evidence={"cases": ["a: b"]})
     assert submit.evidence["cases"] == ["a: b"]
+    example = _read("agent-skills/workchord-worker/references/task-context-and-scope.md")
+    example = example.split("\n### Record Each Check\n")[1].split("```json\n")[1].split("```")[0]
+    assert json.loads(example)["cases"] == ["<state or input>: <expected result>"]
 
 
 @pytest.mark.contract
@@ -1678,12 +1683,13 @@ def test_pm_asks_for_the_cases_and_turns_one_fault_twice_into_a_design_question(
 
     intake = _normalized("agent-skills/workchord-pm/references/intake-planning-and-task-briefs.md")
     before_dispatch = intake.split("## Check the briefs before dispatch")[1].split("## Record an Owner's Approval")[0]
-    assert ("Before the build, ask the worker in the assignment's `reason` to list the states and how they are "
+    assert ("Ask the worker in the assignment's `reason` to list the states and how they are "
             "reached, differences from the base,") in before_dispatch
     assert ("extreme input and the growth of reads, with expected results, and keep the list in its evidence "
             "as `cases`.") in before_dispatch
-    assert ("For a task with many cases, have someone who will not review the result read the list before the "
-            "build.") in before_dispatch
+    # The worker waits only when the assignment asks, so the PM asks in the same place.
+    assert ("With many cases, have someone who will not review the result read the list before the build, and ask "
+            "the worker in the `reason` to wait for that.") in before_dispatch
     assert "reason" in AgentTaskAssignmentCreate.model_fields
     assert "#check-the-briefs-before-dispatch), and ask for the worker's cases." in _normalized(
         "agent-skills/workchord-pm/SKILL.md")

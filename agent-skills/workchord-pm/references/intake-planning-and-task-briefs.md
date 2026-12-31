@@ -358,11 +358,12 @@ these five checks:
 Fix a brief that fails a check before dispatch, and re-read readiness after the
 patch.
 
-Before the build, ask the worker in the assignment's `reason`
+Ask the worker in the assignment's `reason`
 to list the states and how they are reached, differences from the base,
 extreme input and the growth of reads, with expected results, and keep the list
-in its evidence as `cases`. For a task with many cases, have someone who will
-not review the result read the list before the build.
+in its evidence as `cases`. With many cases, have someone who will
+not review the result read the list before the build, and ask the worker in the
+`reason` to wait for that.
 
 ## Record an Owner's Approval
 

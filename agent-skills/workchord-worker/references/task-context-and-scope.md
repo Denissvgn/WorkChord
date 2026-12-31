@@ -212,7 +212,7 @@ results:
 
 | When the change | List |
 | --- | --- |
-| Depends on a state, role, time or history | Every value the code can hold, empty and missing included; every writer (other clients, imports, restores, jobs); the orders in which they can act, also between two reads behind one decision, changes undone again, and two quick actions, which must end as they would slowly; records older than a new field |
+| Depends on a state, role, time or history | Every value the code can hold, empty and missing included; every writer (other clients, imports, restores, jobs); the orders in which they can act, also between two reads behind one decision, changes undone again, and two quick actions beside the same two given slowly; records older than a new field |
 | Follows a rule with conditions or exceptions | Their combinations. Better, turn exceptions round: refused or unknown unless a named fact proves otherwise |
 | Shows a value that can be missing | What it says then: "none" and zero do not mean "not known" |
 | Changes existing behavior | The same calls at the base and at your head, failing ones too, and the criterion that asks for each difference |
@@ -414,6 +414,7 @@ Went](claim-run-and-task-state.md#record-where-the-code-went).
     "repository": "<URL>", "base": "<full SHA>", "head": "<full SHA>",
     "branch": "<name>", "commits": ["<full SHA>"], "pull_request": "<URL or null>"
   },
+  "cases": ["<state or input>: <expected result>"],
   "checks": [
     {"id": "expiry", "kind": "test", "revision": "<full SHA tested>",
      "environment": "clean export; <runtime and version>; <database and version, new or migrated>",
