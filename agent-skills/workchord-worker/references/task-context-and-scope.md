@@ -207,8 +207,8 @@ the current work. Those are PM decisions.
 
 ## Before You Build
 
-Before you edit, list the cases that the change has to decide, each with its expected
-result:
+Before you edit, list the cases that the change has to decide, with expected
+results:
 
 | When the change | List |
 | --- | --- |
@@ -216,18 +216,18 @@ result:
 | Follows a rule with conditions or exceptions | Their combinations. Better, turn exceptions round: refused or unknown unless a named fact proves otherwise |
 | Shows a value that can be missing | What it says then: "none" and zero do not mean "not known" |
 | Changes existing behavior | The same calls at the base and at your head, failing ones too, and the criterion that asks for each difference |
-| Takes input from a person or another system | The most extreme value accepted, not only an invalid one, such as a date centuries away; an answer of another system with a wrong type, where one unusable value must not fail the rest |
+| Takes input from a person or another system | The most extreme value accepted, not only an invalid one, such as a date centuries away; what a wrong type in another system's answer does to the rest |
 | Merges, de-duplicates or keeps one of several records | What is lost: two real things that look alike, and a later one that differs |
 | Tells somebody to do something | Whether that step works for this reader in this state |
 | Reads more as data grows | Queries or requests for few and for many records, at base and head |
 | Writes, or can stop halfway | What stays saved, and what the caller learns, when it is refused, interrupted or repeated |
 | Adds or changes a sentence in documentation, help, a message or your report | What makes it true, tried on both sides of each limit it names |
 
-Take each expected result from the criteria, never from the code, also in a check
-script. Stop when another pass over the code brings no new case. Keep the list in
+Take each expected result from the contract or from the criteria, never from the code,
+also in a check script. Stop when another pass over the code brings no new case. Keep the list in
 your evidence as `cases`, and ask the PM when the brief does not decide one. When
-the assignment asks to check the list first, record it in an `agent.checkpoint`
-event or send it to your coordinator, and wait.
+the assignment asks to check the list first: after you begin, record it in an
+`agent.checkpoint` event or send it to your coordinator, and wait.
 
 ## Check Interface Changes
 

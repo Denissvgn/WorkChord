@@ -358,14 +358,11 @@ these five checks:
 Fix a brief that fails a check before dispatch, and re-read readiness after the
 patch.
 
-Ask for the cases before the build: in the assignment's `reason`, ask the worker
-to list the states and how they are reached, the differences from the base,
+Before the build, ask the worker in the assignment's `reason`
+to list the states and how they are reached, differences from the base,
 extreme input and the growth of reads, with expected results, and keep the list
 in its evidence as `cases`. For a task with many cases, have someone who will
-not review the result read the list before the build. A "not blocking" remark
-that names a gap in a criterion is not [optional
-hardening](verification-rework-and-recovery.md#classify-each-finding): have the
-gap closed before the submission.
+not review the result read the list before the build.
 
 ## Record an Owner's Approval
 

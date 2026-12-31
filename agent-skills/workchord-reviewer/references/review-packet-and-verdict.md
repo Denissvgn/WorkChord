@@ -578,8 +578,8 @@ recheck for the first row that fits.
 
 Confirm each finding with a throwaway probe test before you report it, and do
 not commit the probe. Check the skill or documentation text against the code it
-describes, and each claim of the pull request and the report as you would a claim
-in [release notes](#review-release-notes). Try both sides of each limit that a
+describes, and each claim of the pull request and report as in [Review Release
+Notes](#review-release-notes). Try both sides of each limit that a
 sentence names. Always look for:
 
 - a fix that defers a check and also delays a read-only probe that must answer
@@ -594,9 +594,10 @@ sentence names. Always look for:
 
 ### Look for the missing case
 
-Before you open the diff or read the worker's tests and `cases`, write your own list
+Before you study the diff, the worker's tests or `cases`, write your own list
 from the brief and the code at the base, until another pass over the code brings no
-new case. Take each expected result from the criteria, not from the code, also in a
+new case. Take each expected result from the contract or
+from the criteria, not from the code, also in a
 check script. Then open them and try what either list lacks:
 
 - a state, missing value, role, writer or order of events that no test names, also
@@ -610,8 +611,9 @@ check script. Then open them and try what either list lacks:
   fails the rest;
 - queries or requests that grow with the records.
 
-Behavior that a criterion or a document contradicts is a finding, never [optional
-hardening](#classify-each-finding). When a candidate repairs a finding, look for the
+Before you call a remark optional hardening, compare it with the words of each
+criterion and of the contract it relies on, as in [Classify each
+finding](#classify-each-finding). When a candidate repairs a finding, look for the
 same fault elsewhere.
 
 ### Challenge the evidence

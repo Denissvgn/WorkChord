@@ -1061,6 +1061,10 @@ as the journal, reservations and wait baseline, rather than on conversation
 history. Give a bounded job to a short-lived helper and keep only its
 summary. Start a separate question from a short brief of the current state.
 
+A "not blocking" remark that names a gap in a criterion is not [optional
+hardening](verification-rework-and-recovery.md#classify-each-finding): have the
+gap closed before the submission.
+
 Before routing a submitted candidate for review, check that the reviewer can
 open its criterion evidence and delivery links. Supply the applicable project
 review policy, verification assignment type and authenticated contributor
