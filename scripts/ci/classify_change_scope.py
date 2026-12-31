@@ -11,9 +11,9 @@ Anything else, and any doubt (unknown event, missing base commit, git failure,
 empty change), runs the full pipeline.
 
 A push to main is stricter: the shortcut also needs proof that the exact
-preceding commit completed a successful full run of this workflow. A newer
-push can replace a pending run in the concurrency group, so a documentation-only
-push may follow code whose checks never finished or failed. A missing,
+preceding commit completed a successful full run of this workflow. A run can
+fail or be cancelled, so a documentation-only push may follow code whose checks
+never finished or failed. A missing,
 in-progress, failed, canceled, documentation-only or unreadable predecessor
 result runs the full pipeline.
 

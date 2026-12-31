@@ -158,6 +158,13 @@ class WorkflowContracts(unittest.TestCase):
         self.assertEqual(env['GITHUB_WORKFLOW_REF'], '${{ github.workflow_ref }}')
         self.assertEqual(env['BASE_SHA'], '${{ github.event.pull_request.base.sha || github.event.before }}')
 
+    def test_runs_outside_pull_requests_wait_and_are_never_replaced(self):
+        # Each commit of main keeps its own run. With one waiting place, the next push would
+        # cancel the waiting run; GitHub rejects a long queue together with cancel-in-progress.
+        workflow = yaml.safe_load((REPO / '.github/workflows/ci.yml').read_text())
+        self.assertEqual(workflow['concurrency'].get('queue'),
+                         "${{ github.event_name == 'pull_request' && 'single' || 'max' }}")
+
     def test_only_pull_request_runs_are_cancelled_by_newer_runs(self):
         # A newer push to main must not cancel a full run of an earlier push;
         # otherwise a documentation-only push could leave code unverified on main.

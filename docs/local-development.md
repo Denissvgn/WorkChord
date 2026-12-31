@@ -414,6 +414,16 @@ and lists the test files that were running or had not started, apart from those
 that had failed. The job summary of the part has these lists and the slowest
 test files, and the artifact `frontend-part-N-<commit>` holds the logs.
 
+### Which run proves a commit on main
+
+The proof for a commit of `main` is the CI run of the push that made it the head
+of the branch, not the run of a later commit that contains it. Runs on `main`
+wait for each other, at most 100 of them, and none is stopped or replaced, so
+after several merges in a row the last result takes longer. If the run of a
+commit was cancelled all the same, run it again (`gh run rerun <run-id>`) or
+start the workflow by hand on a branch that points at the commit
+(`gh workflow run ci.yml --ref <branch>`).
+
 ## Integrations and hosting
 
 [External agent integration](external-agent-runtime.md) describes REST/MCP
