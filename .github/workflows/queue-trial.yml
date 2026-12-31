@@ -1,0 +1,33 @@
+# A temporary trial of the concurrency block that the CI workflow is to use. Delete with its branches.
+name: Queue trial
+
+on:
+  push:
+    branches:
+      - wc-1340-trial-queue
+  pull_request:
+    branches:
+      - wc-1340-trial-base
+
+permissions:
+  contents: read
+
+concurrency:
+  group: queue-trial-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
+
+jobs:
+  wait:
+    name: Wait and name the commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Print the commit and wait
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          echo "$EVENT_NAME run of $HEAD_SHA"
+          sleep 90
+          echo "finished $HEAD_SHA"
