@@ -27,6 +27,14 @@ which wrong orders it does not notice. The order is in
 without depending on speed, use `tests/support/lock_races.py`; see
 `tests/test_row_lock_races.py`.
 
+Python's full garbage collection stops a whole test process, for ten seconds and
+more late in a long run, while a database goes on counting its limits. It
+therefore runs between two tests and never by itself inside one
+(`tests/support/garbage.py`). What is alive after it is left out of later
+collections. A test that calls `gc.collect()` itself pays for what earlier tests
+left; `gc.freeze()` before and `gc.unfreeze()` after keep its later collections
+small.
+
 Tests that drive the iteration CLI as a separate process start it with
 `tests/support/preloaded_cli.py`. `PreloadedCli` forks each process from a
 server that has already imported the CLI, which saves over a second per call;
