@@ -207,31 +207,27 @@ the current work. Those are PM decisions.
 
 ## Before You Build
 
-Tests pass for the cases that you thought of. Before you edit, list the cases that
-the change has to decide, each with its expected result:
+Before you edit, list the cases that the change has to decide, each with its expected
+result:
 
 | When the change | List |
 | --- | --- |
-| Depends on a state, role, time or history | Every value the code can hold, empty and missing included; every writer, such as other clients, imports, restores and jobs; the orders in which they can act, also between two reads behind one decision, and changes that are undone again; records older than a new field |
+| Depends on a state, role, time or history | Every value the code can hold, empty and missing included; every writer (other clients, imports, restores, jobs); the orders in which they can act, also between two reads behind one decision, changes undone again, and two quick actions, which must end as they would slowly; records older than a new field |
 | Follows a rule with conditions or exceptions | Their combinations. Better, turn exceptions round: refused or unknown unless a named fact proves otherwise |
 | Shows a value that can be missing | What it says then: "none" and zero do not mean "not known" |
-| Changes existing behavior | The same calls at the base and at your head, failing ones too, and the criterion that asks for each difference; two actions in quick succession beside the same two given slowly, which must end alike |
-| Takes entered input | The most extreme value accepted, not only an invalid one, such as a date centuries away. Ask whether a value lies in an entered range; do not walk through it |
+| Changes existing behavior | The same calls at the base and at your head, failing ones too, and the criterion that asks for each difference |
+| Takes input from a person or another system | The most extreme value accepted, not only an invalid one, such as a date centuries away; an answer of another system with a wrong type, where one unusable value must not fail the rest |
+| Merges, de-duplicates or keeps one of several records | What is lost: two real things that look alike, and a later one that differs |
+| Tells somebody to do something | Whether that step works for this reader in this state |
 | Reads more as data grows | Queries or requests for few and for many records, at base and head |
 | Writes, or can stop halfway | What stays saved, and what the caller learns, when it is refused, interrupted or repeated |
 | Adds or changes a sentence in documentation, help, a message or your report | What makes it true, tried on both sides of each limit it names |
 
-Take each expected result as for a [matrix row](#write-the-matrix), also in a
-script that checks your rule, or the script repeats your mistake. Keep the list in
-your evidence as `cases`, with each row that does not apply under `not_applicable`,
-and ask the PM about a decision that the brief does not make. When the assignment
-asks for a check of the list first, record it in an `agent.checkpoint` event, or
-send it to your coordinator, and wait before you edit.
-
-**Example.** Only an order that never left the warehouse is refunded without
-approval. A version that refuses orders marked shipped passes its tests, but misses
-an order shipped in part, returned and reopened, or imported without a mark. The
-rule turned round refunds only when the records show that nothing left.
+Take each expected result from the criteria, never from the code, also in a check
+script. Stop when another pass over the code brings no new case. Keep the list in
+your evidence as `cases`, and ask the PM when the brief does not decide one. When
+the assignment asks to check the list first, record it in an `agent.checkpoint`
+event or send it to your coordinator, and wait.
 
 ## Check Interface Changes
 

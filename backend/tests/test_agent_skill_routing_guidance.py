@@ -1587,19 +1587,25 @@ def test_worker_lists_the_missing_cases_before_the_first_edit() -> None:
     assert "Before you edit, list the cases that the change has to decide, each with its expected result" in section
     state = rows["Depends on a state, role, time or history"]
     for part in ("empty and missing included", "every writer", "also between two reads behind one decision",
-                 "changes that are undone again", "records older than a new field"):
+                 "changes undone again", "two quick actions, which must end as they would slowly",
+                 "records older than a new field"):
         assert part in state, part
     assert "turn exceptions round: refused or unknown unless a named fact proves otherwise" in rows[
         "Follows a rule with conditions or exceptions"]
     assert 'do not mean "not known"' in rows["Shows a value that can be missing"]
     assert rows["Changes existing behavior"].startswith("The same calls at the base and at your head, failing ones too")
-    assert "The most extreme value accepted, not only an invalid one" in rows["Takes entered input"]
+    given = rows["Takes input from a person or another system"]
+    assert "The most extreme value accepted, not only an invalid one" in given
+    assert "a wrong type, where one unusable value must not fail the rest" in given
+    lost = rows["Merges, de-duplicates or keeps one of several records"]
+    assert lost.startswith("What is lost: two real things that look alike")
+    assert rows["Tells somebody to do something"] == "Whether that step works for this reader in this state"
     assert rows["Reads more as data grows"] == "Queries or requests for few and for many records, at base and head"
     assert "refused, interrupted or repeated" in rows["Writes, or can stop halfway"]
     assert "both sides of each limit" in rows["Adds or changes a sentence in documentation, help, a message or your report"]
-    # One rule for expected results: the matrix section says where they come from.
-    assert "Take each expected result as for a [matrix row](#write-the-matrix)" in section
-    assert "record it in an `agent.checkpoint` event, or send it to your coordinator, and wait before you edit" in section
+    assert "Take each expected result from the criteria, never from the code, also in a check script." in section
+    assert "Stop when another pass over the code brings no new case." in section
+    assert "record it in an `agent.checkpoint` event or send it to your coordinator, and wait." in section
     skill = _normalized("agent-skills/workchord-worker/SKILL.md")
     assert ("Before the first edit, list the cases that the change has to decide, as in [Before You Build]"
             "(references/task-context-and-scope.md#before-you-build).") in skill
@@ -1623,10 +1629,17 @@ def test_reviewer_writes_an_own_list_of_cases_before_reading_the_workers() -> No
     review = _read("agent-skills/workchord-reviewer/references/review-packet-and-verdict.md")
     probe = review.split("\n## Probe Beyond The Diff\n")[1].split("\n## ")[0]
     section = " ".join(probe.split("\n### Look for the missing case\n")[1].split("\n### ")[0].split())
-    assert section.startswith("Before you read the worker's tests and `cases`, write your own list from the brief")
-    for part in ("missing value", "a change between two reads or one undone again", "a permitted user still gets through",
+    assert section.startswith(
+        "Before you open the diff or read the worker's tests and `cases`, write your own list from the brief")
+    assert "until another pass over the code brings no new case" in section
+    assert "Take each expected result from the criteria, not from the code, also in a check script." in section
+    assert ("Behavior that a criterion or a document contradicts is a finding, never [optional hardening]"
+            "(#classify-each-finding).") in section
+    for part in ("missing value", "also between two reads, undone again", "or a permitted user refused",
+                 "two quick actions that end unlike slow ones", "what merging records, or keeping one of several, loses",
+                 "a wrong type in another system's answer that fails the rest",
                  "the exception that a list of exceptions lacks", "where the fact is not recorded",
-                 "a difference from the base", "the most extreme value that the system accepts",
+                 "a difference from the base", "the most extreme accepted value",
                  "queries or requests that grow with the records", "look for the same fault elsewhere"):
         assert part in section, part
     assert "each claim of the pull request and the report as you would a claim in [release notes](#review-release-notes)" in (
@@ -1644,12 +1657,12 @@ def test_pm_asks_for_the_cases_and_turns_one_fault_twice_into_a_design_question(
     intake = _normalized("agent-skills/workchord-pm/references/intake-planning-and-task-briefs.md")
     before_dispatch = intake.split("## Check the briefs before dispatch")[1].split("## Record an Owner's Approval")[0]
     assert "Ask for the cases before the build: in the assignment's `reason`" in before_dispatch
-    assert "keep the list in its evidence as `cases`" in before_dispatch
+    assert "and keep the list in its evidence as `cases`" in before_dispatch
     assert "have someone who will not review the result read the list before the build" in before_dispatch
     assert ("names a gap in a criterion is not [optional hardening](verification-rework-and-recovery.md"
             "#classify-each-finding): have the gap closed before the submission.") in before_dispatch
     assert "reason" in AgentTaskAssignmentCreate.model_fields
-    assert "ask for the worker's list of cases as described there." in _normalized("agent-skills/workchord-pm/SKILL.md")
+    assert "ask for the worker's cases as described there." in _normalized("agent-skills/workchord-pm/SKILL.md")
 
     recovery = _read("agent-skills/workchord-pm/references/verification-rework-and-recovery.md")
     assert "the worker's `cases`, `risks`, `gaps` and `consumers`" in " ".join(recovery.split())

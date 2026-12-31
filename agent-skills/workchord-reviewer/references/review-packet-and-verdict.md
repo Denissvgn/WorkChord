@@ -594,22 +594,25 @@ sentence names. Always look for:
 
 ### Look for the missing case
 
-Before you read the worker's tests and `cases`, write your own list from the brief
-and the code at the base, with expected results as for [matrix
-rows](#write-the-matrix). Then try what either list lacks:
+Before you open the diff or read the worker's tests and `cases`, write your own list
+from the brief and the code at the base, until another pass over the code brings no
+new case. Take each expected result from the criteria, not from the code, also in a
+check script. Then open them and try what either list lacks:
 
-- a state, missing value, role, writer or order of events that no test names, such
-  as a change between two reads or one undone again, also reached by combining
-  steps, while a permitted user still gets through;
+- a state, missing value, role, writer or order of events that no test names, also
+  between two reads, undone again, or two quick actions that end unlike slow ones;
+- a forbidden result reached in several steps, or a permitted user refused;
 - the exception that a list of exceptions lacks;
 - "none", zero or a time where the fact is not recorded;
-- a difference from the base, or between two actions given quickly and slowly,
-  that no criterion asks for;
-- the most extreme value that the system accepts;
+- a difference from the base that no criterion asks for;
+- what merging records, or keeping one of several, loses;
+- the most extreme accepted value, and a wrong type in another system's answer that
+  fails the rest;
 - queries or requests that grow with the records.
 
-A check script that follows the code's reasoning shares its mistake. When a
-candidate repairs a finding, look for the same fault elsewhere.
+Behavior that a criterion or a document contradicts is a finding, never [optional
+hardening](#classify-each-finding). When a candidate repairs a finding, look for the
+same fault elsewhere.
 
 ### Challenge the evidence
 
