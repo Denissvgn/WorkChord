@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { missingOf, openWaitsOf, reviewTimeOf } from '../../features/deliveryHistory';
+import { presentWaitsOf, readingNotesOf, reviewTimeOf } from '../../features/deliveryHistory';
 import { checkWord, speaksForRunsOnly } from '../../features/deliveryProgress';
 import { deliveryTimeService } from '../../services/deliveryTimeService';
 import type { DeliveryTimeEntry } from '../../types/deliveryTime';
@@ -17,10 +17,6 @@ const KNOWN_COUNTS = ['success', 'neutral', 'skipped', 'failure', 'timed_out', '
 const KNOWN_OUTCOMES = ['passed', 'failed', 'timed_out', 'cancelled'];
 const KNOWN_WAITS = ['queue', 'awaiting_worker', 'awaiting_review_assignment', 'awaiting_merge', 'blocked', 'postponed',
     'closed_before_reopen', 'authorization', 'reviewer_availability', 'quota', 'failed_dependency', 'publication_hold'];
-const KNOWN_MISSING_STAGES = ['first_commit', 'preparation', 'local_qualification', 'ci', 'review', 'merge', 'main_checks',
-    'deployment', 'wait'];
-const KNOWN_MISSING = ['not_recorded', 'not_recorded_for_revision', 'no_pull_request_link', 'revision_not_confirmed',
-    'other_environment', 'unfinished', 'unknown', 'truncated', 'rate_limited'];
 /** The largest finished waits named here; the read ranks them. */
 const WAITS_SHOWN = 3;
 
@@ -107,8 +103,8 @@ const LocalChecks = ({ entries, cut, submitted }: { entries: DeliveryTimeEntry[]
 };
 
 /**
- * One line per stage of a task's delivery, from the task's own evidence; local reports, waits and what the history
- * lacks come from the delivery time read. No figure is worked out here.
+ * One line per stage of a task's delivery, from the task's own evidence; local reports, waits and what kept the times
+ * from being read come from the delivery time read. No figure is worked out here.
  */
 export const TaskDeliverySection = ({ task }: { task: Task }) => {
     const { t, i18n } = useTranslation();
@@ -130,10 +126,10 @@ export const TaskDeliverySection = ({ task }: { task: Task }) => {
         const text = localTime(value, i18n.language);
         return text && <span className="text-content-secondary"> · {text}</span>;
     };
-    const waitName = (entry: DeliveryTimeEntry) => t(`deliveryProgress.wait.${known(KNOWN_WAITS, entry.reason, 'unknown')}`);
+    const waitName = (reason: string | null | undefined) => t(`deliveryProgress.wait.${known(KNOWN_WAITS, reason, 'unknown')}`);
     const reviewedAt = read && evidence && reviewTimeOf(task, evidence, read.entries);
-    const openWaits = read ? openWaitsOf(evidence, read.open_waits) : [];
-    const missing = read ? missingOf(evidence, read) : [];
+    const waits = presentWaitsOf(task, read);
+    const notes = read ? readingNotesOf(read) : [];
     return (
         <section aria-labelledby={headingId} className="flex flex-col gap-2 rounded-md border border-border p-3" data-delivery-section="">
             <h3 id={headingId} className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t('deliveryProgress.title')}</h3>
@@ -174,21 +170,19 @@ export const TaskDeliverySection = ({ task }: { task: Task }) => {
                 {evidence && <Row label={t('deliveryProgress.stage.next')}>{t(`deliveryProgress.owner.${evidence.next_owner}`)}</Row>}
                 {task.blocked_reason && <Row label={t('deliveryProgress.stage.blocked')}>{task.blocked_reason}</Row>}
                 {evidence?.last_activity_at && <Row label={t('deliveryProgress.stage.activity')}>{localTime(evidence.last_activity_at, i18n.language)}</Row>}
-                {read && read.largest_waits.length > 0 && <Row label={t('deliveryProgress.times.largestWaits')}>
+                {read && read.largest_waits.length > 0 && <Row label={t('deliveryProgress.times.largestWaitsAllRounds')}>
                     <ul>{read.largest_waits.slice(0, WAITS_SHOWN).map((entry, index) => <li key={index}>
-                        {waitName(entry)}: {durationText(t, entry.seconds)}
-                        {entry.evidence_url && <> · <External href={entry.evidence_url} label={`${waitName(entry)} ${entry.evidence_url}`}>↗</External></>}
+                        {waitName(entry.reason)}: {durationText(t, entry.seconds)}
+                        {entry.evidence_url && <> · <External href={entry.evidence_url} label={`${waitName(entry.reason)} ${entry.evidence_url}`}>↗</External></>}
                     </li>)}</ul>
                 </Row>}
-                {openWaits.length > 0 && <Row label={t('deliveryProgress.times.openWaits')}>
-                    <ul>{openWaits.map((entry, index) => <li key={index}>
-                        {waitName(entry)} {t('deliveryProgress.times.since', { time: localTime(entry.started_at, i18n.language) })}
+                {waits.length > 0 && <Row label={t('deliveryProgress.times.openWaits')}>
+                    <ul>{waits.map(({ reason, since }) => <li key={reason}>
+                        {waitName(reason)}{since && ` ${t('deliveryProgress.times.since', { time: localTime(since, i18n.language) })}`}
                     </li>)}</ul>
                 </Row>}
-                {missing.length > 0 && <Row label={t('deliveryProgress.times.missing')}>
-                    <ul className="text-content-secondary">{missing.map(item => <li key={`${item.stage}:${item.code}`}>
-                        {t(`deliveryProgress.missingStage.${known(KNOWN_MISSING_STAGES, item.stage, 'wait')}`)}: {t(`deliveryProgress.missingCode.${known(KNOWN_MISSING, item.code, 'other')}`)}
-                    </li>)}</ul>
+                {notes.length > 0 && <Row label={t('deliveryProgress.times.incomplete')}>
+                    <ul className="text-content-secondary">{notes.map(note => <li key={note}>{t(`deliveryProgress.readingNote.${note}`)}</li>)}</ul>
                 </Row>}
             </dl>
             {times.isError && <QueryErrorState error={times.error} message={t('deliveryProgress.times.readFailed')} onRetry={() => { void times.refetch(); }} />}

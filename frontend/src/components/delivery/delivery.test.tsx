@@ -142,11 +142,11 @@ describe('the delivery line of a row', () => {
         const deployment = { state: 'unknown' as const, environments: [
             { environment: 'production', status: 'not_verified' as const, acceptance_decision: 'not_run' as const, source_revision: MERGE, deployed_at: '2026-12-16T07:57:00Z' }] };
         renderWithProviders(<DeliveryToken task={task({ delivery_evidence: evidence({ deployment, post_merge_checks: { state: 'none' } }) })} />);
-        await waitFor(() => expect(shown()).toBe('Развёртывание не проверено: production · после слияния: проверки не найдены'));
+        await waitFor(() => expect(shown()).toBe('Развёртывание не проверено: production · после слияния: выполненных проверок не найдено'));
         cleanup();
         renderWithProviders(<DeliveryToken task={task({ delivery_evidence: evidence({ merge: { state: 'open' }, checks: { state: 'none' },
             post_merge_checks: undefined, deployment: { state: 'unknown' } }) })} />);
-        expect(shown()).toBe('Не слито · проверки не найдены');
+        expect(shown()).toBe('Не слито · выполненных проверок не найдено');
     });
 });
 
@@ -206,11 +206,11 @@ describe('the delivery section of a task', () => {
         expect(section()).not.toHaveTextContent(/Passed \w{7}|Merged into/);
     });
 
-    it('takes waits and what is missing from the delivery time read, with its own figures', async () => {
-        renderWithProviders(<TaskDeliverySection task={task()} />);
-        await waitFor(() => expect(row('Largest waits')).toContain('Waiting for the merge: 1 h 5 min'));
+    it('takes the largest waits and what kept the times from being read from the delivery time read', async () => {
+        renderWithProviders(<TaskDeliverySection task={task({ blocked_reason: 'A supplier is missing' })} />);
+        await waitFor(() => expect(row('Largest waits, all rounds')).toContain('Waiting for the merge: 1 h 5 min'));
         expect(row('Still waiting')).toBe(`Blocked since ${localTime('2026-12-16T08:00:00Z', 'en')}`);
-        expect(row('Times missing for this submission')).toContain('Checks after merge: not all read yet; read GitHub again');
+        expect(row('Times incomplete')).toBe('Not all read yet; read GitHub again');
     });
 
     it('says of a deployment only that none is known to contain the work, also where the release recorded one', async () => {
@@ -343,60 +343,152 @@ describe('the delivery section beside a task with an earlier round', () => {
         answer({ open_waits: [wait('awaiting_review_assignment'), wait('awaiting_merge')], missing: [{ stage: 'preparation', code: 'not_recorded' }] });
         await show({ status: 'active', delivery_evidence: undefined });
         expect(label('Still waiting')).toBeNull();
-        expect(label('Times missing for this submission')).toBeNull();
+        expect(label('Times incomplete')).toBeNull();
         cleanup();
         // Work that a person resolved: there is evidence, and no submission.
         await show({ delivery_evidence: evidence({ ...open, submission: null, review: { state: 'unassigned' } }) });
         expect(label('Still waiting')).toBeNull();
-        expect(label('Times missing for this submission')).toBeNull();
+        expect(label('Times incomplete')).toBeNull();
     });
 
-    it('waits for a merge only while a pass is held', async () => {
-        answer({ open_waits: [wait('awaiting_merge'), wait('blocked')], missing: [{ stage: 'wait', code: 'unfinished' }] });
-        await show({ delivery_evidence: evidence({ ...open, review: { state: 'stale' } }) });
-        expect(row('Still waiting')).toBe(`Blocked since ${local('2026-12-16T05:00:00Z')}`);
-        cleanup();
-        await show({ delivery_evidence: evidence({ ...open, review: { state: 'approved', assignment_id: 72 } }) });
-        expect(row('Still waiting')).toContain('Waiting for the merge since');
-        cleanup();
-        answer({ open_waits: [wait('awaiting_merge')], missing: [{ stage: 'wait', code: 'unfinished' }] });
+    it('waits for a merge only while a pass is held and the pull request is not merged', async () => {
+        const held = { state: 'approved' as const, assignment_id: 72, approver_kind: 'agent' as const };
+        answer({ open_waits: [wait('awaiting_merge')], missing: [{ stage: 'wait', code: 'unfinished' }],
+            entries: [entry('review', { outcome: 'passed', finished_at: '2026-12-16T05:40:00Z', assignment_id: 72, run_id: 41 })] });
+        for (const state of ['open', 'draft'] as const) {
+            await show({ delivery_evidence: evidence({ ...open, merge: { state }, review: held }) });
+            expect(row('Still waiting')).toBe(`Waiting for the merge since ${local('2026-12-16T05:40:00Z')}`);
+            cleanup();
+        }
+        for (const state of ['unknown', 'closed_unmerged', 'head_changed', 'wrong_target', 'merged'] as const) {
+            await show({ delivery_evidence: evidence({ ...open, merge: { state }, review: held }) });
+            expect(label('Still waiting')).toBeNull();
+            cleanup();
+        }
         await show({ delivery_evidence: evidence({ ...open, review: { state: 'stale' } }) });
         expect(label('Still waiting')).toBeNull();
-        expect(label('Times missing for this submission')).toBeNull();
+        expect(label('Times incomplete')).toBeNull();
     });
 
-    it('names as missing only what the lines above do not show', async () => {
-        answer({ missing: [{ stage: 'merge', code: 'not_recorded' }, { stage: 'deployment', code: 'revision_not_confirmed' },
-            { stage: 'review', code: 'not_recorded' }] });
-        await show({});  // merged with its time, and a listed environment
-        expect(row('Times missing for this submission')).toBe('Review: no times recorded');
-        cleanup();
-        await show({ delivery_evidence: evidence({ ...open }) });
-        expect(row('Times missing for this submission')).toContain('Merge: no times recorded');
-        expect(row('Times missing for this submission')).toContain('Deployment: no deployment known to contain it');
+    it('starts the wait for the merge with the pass that holds now, not with a canceled one before it', async () => {
+        // The read keeps one wait for a pull request, from the first pass; that pass was canceled and the work passed again.
+        answer({ open_waits: [entry('wait', { state: 'unfinished', reason: 'awaiting_merge', started_at: '2026-12-16T14:50:00Z' })],
+            entries: [entry('review', { outcome: 'passed', finished_at: '2026-12-16T14:50:00Z', assignment_id: 71, run_id: 41 }),
+                entry('review', { outcome: 'passed', finished_at: '2026-12-16T20:50:00Z', assignment_id: 72, run_id: 41 })] });
+        await show({ delivery_evidence: evidence({ ...open, review: { state: 'approved', assignment_id: 72 } }) });
+        expect(row('Review')).toBe(`Passed, waits for the merge · ${local('2026-12-16T20:50:00Z')}`);
+        expect(row('Still waiting')).toBe(`Waiting for the merge since ${local('2026-12-16T20:50:00Z')}`);
     });
 
-    it('names an unfinished or unusable time only where an entry of this submission has it', async () => {
-        const missing = [{ stage: 'ci', code: 'unfinished' }, { stage: 'review', code: 'unknown' }];
-        const earlier = [entry('ci', { state: 'unfinished', revision: 'f'.repeat(40), superseded: true }),
-            entry('review', { state: 'unknown', finished_at: '2026-12-16T04:00:00Z' })];
-        answer({ missing, entries: earlier });
-        await show({});
-        expect(row('Times missing for this submission')).toBe('Hosted checks: no times recordedReview: no times recorded');
+    it.each([
+        ['a person, whose approval time the read does not give', { state: 'approved' as const, approver_kind: 'person' as const }],
+        ['an agent without an entry of this attempt', { state: 'approved' as const, assignment_id: 74 }],
+    ])('waits for the merge without a time after the pass of %s', async (_name, review) => {
+        answer({ open_waits: [wait('awaiting_merge')], entries: [rejection] });
+        await show({ delivery_evidence: evidence({ ...open, review }) });
+        expect(row('Still waiting')).toBe('Waiting for the merge');
+    });
+
+    it('waits for a reviewer without a time, because no read says when a canceled assignment ended', async () => {
+        // A reviewer was assigned after the submission and taken off again: the read lists neither, so since the
+        // submission would be wrong.
+        answer({ open_waits: [entry('wait', { state: 'unfinished', reason: 'awaiting_review_assignment', started_at: '2026-12-16T05:23:31Z' })] });
+        await show({ delivery_evidence: evidence({ ...open, review: { state: 'unassigned' } }) });
+        expect(row('Still waiting')).toBe('Waiting for a reviewer');
         cleanup();
-        // Where this submission has its own, finished times, nothing is said to be missing.
-        answer({ missing, entries: [...earlier, entry('ci', { revision: SHA }), entry('review', { finished_at: '2026-12-16T05:30:00Z' })] });
-        await show({});
-        expect(label('Times missing for this submission')).toBeNull();
+        answer({});
+        await show({ delivery_evidence: evidence({ ...open, review: { state: 'unassigned' } }) });
+        expect(row('Still waiting')).toBe('Waiting for a reviewer');
+    });
+
+    it('waits for a worker only on Active work that is not blocked or done by hand, and as long as the read says so', async () => {
+        const worker = wait('awaiting_worker');
+        answer({ open_waits: [worker] });
+        await show({ status: 'active', delivery_evidence: undefined });
+        expect(row('Still waiting')).toBe(`Waiting for a worker since ${local('2026-12-16T05:00:00Z')}`);
+        const submitted = { status: 'resolved' as const, delivery_evidence: evidence({ ...open, review: { state: 'assigned', assignment_id: 72 } }) };
+        for (const values of [{ execution_mode: 'manual' as const }, { blocked_reason: 'A supplier is missing' }, submitted]) {
+            cleanup();
+            await show({ status: 'active', delivery_evidence: undefined, ...values });
+            expect(section()).not.toHaveTextContent('Waiting for a worker');
+        }
         cleanup();
-        answer({ missing, entries: [...earlier, entry('ci', { state: 'unfinished', revision: SHA }),
-            entry('review', { state: 'unknown', finished_at: '2026-12-16T05:30:00Z' })] });
-        await show({});
-        expect(row('Times missing for this submission')).toBe('Hosted checks: not finishedReview: times cannot be used');
+        answer({});
+        await show({ status: 'active', delivery_evidence: undefined });
+        expect(label('Still waiting')).toBeNull();
+    });
+
+    it('waits as blocked while the task has a blocker, with no time where the read lists no wait for it', async () => {
+        answer({ open_waits: [wait('blocked')] });
+        await show({ delivery_evidence: evidence({ ...open, review: { state: 'assigned', assignment_id: 72 } }) });
+        expect(label('Still waiting')).toBeNull();
         cleanup();
-        answer({ missing, entries: earlier, entries_truncated: true });
+        answer({});
+        await show({ blocked_reason: 'A supplier is missing', delivery_evidence: evidence({ ...open, review: { state: 'assigned', assignment_id: 72 } }) });
+        expect(row('Still waiting')).toBe('Blocked');
+        cleanup();
+        answer({ open_waits: [wait('blocked')] });
+        await show({ blocked_reason: 'A supplier is missing', status: 'closed', delivery_evidence: evidence({ review: { state: 'unknown' } }) });
+        expect(label('Still waiting')).toBeNull();
+    });
+
+    it('lists no reported wait: nothing in the present state of a task says that it still lasts', async () => {
+        const reported = ['authorization', 'reviewer_availability', 'quota', 'failed_dependency', 'publication_hold', 'queue', 'a_new_wait'];
+        answer({ open_waits: reported.map(wait) });
+        await show({ delivery_evidence: evidence({ ...open, review: { state: 'assigned', assignment_id: 72, reviewer_name: 'Morgan' } }) });
+        expect(label('Still waiting')).toBeNull();
+    });
+
+    // What a read lacks of a stage is what that stage's own line shows: a state without a time.
+    it.each([
+        ['a merge into another branch, whose time the line shows', { merge: { state: 'wrong_target' as const, target_branch: 'develop', merged_at: '2026-12-16T06:30:27Z' } },
+            [{ stage: 'merge', code: 'not_recorded' }]],
+        ['accepted work after the target branch changed', { review: { state: 'accepted' as const } },
+            [{ stage: 'main_checks', code: 'not_recorded_for_revision' }, { stage: 'merge', code: 'not_recorded' }]],
+        ['a merged delivery with a listed environment', {}, [{ stage: 'merge', code: 'not_recorded' }, { stage: 'deployment', code: 'revision_not_confirmed' },
+            { stage: 'deployment', code: 'other_environment' }, { stage: 'review', code: 'not_recorded' }, { stage: 'ci', code: 'no_pull_request_link' }]],
+        ['times of an earlier round', { ...open }, [{ stage: 'ci', code: 'unfinished' }, { stage: 'review', code: 'unknown' }]],
+    ] as const)('names no stage as missing beside %s', async (_name, values, missing) => {
+        answer({ missing: [...missing], entries: [entry('ci', { state: 'unfinished', revision: 'f'.repeat(40), superseded: true }),
+            entry('review', { state: 'unknown', code: 'no_start', finished_at: '2026-12-16T04:00:00Z' })] });
+        await show({ delivery_evidence: evidence(values) });
+        expect(label('Times incomplete')).toBeNull();
+    });
+
+    it.each([
+        ['the catch-up limit', 'truncated', 'Not all read yet; read GitHub again'],
+        ['a refusal by GitHub', 'rate_limited', 'GitHub refused further reads for now'],
+        ['a merge dated before the approval', 'clock_order', 'Some recorded times contradict each other'],
+        ['a timeout', 'timeout', 'Could not be read completely'],
+        ['a revision GitHub does not know', 'not_found', 'Could not be read completely'],
+        ['a code this page does not know', 'a_new_code', 'Could not be read completely'],
+    ])('says of %s what kept the times from being read, without a stage', async (_name, code, words) => {
+        answer({ missing: [{ stage: 'main_checks', code }, { stage: 'ci', code }] });
         await show({});
-        expect(row('Times missing for this submission')).toBe('Hosted checks: not finishedReview: times cannot be used');
+        expect(row('Times incomplete')).toBe(words);
+    });
+
+    it('says that reports contradict each other, and that the list is cut', async () => {
+        answer({ entries: [entry('local_qualification', { state: 'unknown', code: 'finish_before_start', source: 'local-ci' })], entries_truncated: true,
+            missing: [{ stage: 'local_qualification', code: 'unknown' }] });
+        await show({});
+        expect(Array.from(label('Times incomplete')!.parentElement!.querySelectorAll('li'), item => item.textContent))
+            .toEqual(['Some recorded times contradict each other', 'Not all records are listed']);
+        cleanup();
+        answer({ entries: [entry('local_qualification', { state: 'unknown', code: 'conflicting_times', source: 'local-ci' })] });
+        await show({});
+        expect(row('Times incomplete')).toBe('Some recorded times contradict each other');
+    });
+
+    it('says the two last lines in Russian, and of skipped runs only that no run check was found', async () => {
+        await act(async () => { await changeAppLanguage('ru'); });
+        answer({ open_waits: [wait('awaiting_merge')], missing: [{ stage: 'ci', code: 'rate_limited' }] });
+        renderWithProviders(<TaskDeliverySection task={task({ delivery_evidence: evidence({ ...open, review: { state: 'approved', approver_kind: 'person' },
+            checks: { state: 'none', total: 2, counts: { skipped: 2 } } }) })} />);
+        await waitFor(() => expect(row('Ещё ждут')).toBe('Ожидание слияния'));
+        await waitFor(() => expect(row('Сведения о времени неполны')).toBe('GitHub пока отказывает в новых запросах'));
+        expect(row('Проверки на сервере')).toContain('Выполненных проверок не найдено');
+        expect(row('Проверки на сервере')).toContain('пропущено: 2');
     });
 });
 
