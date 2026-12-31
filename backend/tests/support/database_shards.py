@@ -18,8 +18,10 @@ import tempfile
 import pytest
 
 
-# Sized so each half stays well inside the job budget on the slower database.
+# Chosen so that both halves take about the same time, well inside the job budget on the slower database.
+# A file named here must exist: the CI helper tests fail otherwise.
 HEAVY_FILES = {
+    "test_live_attempt_updates.py",
     "test_iteration_supervisor.py",
     "test_supervised_shadow_rework.py",
     "test_execution_planning_window.py",
