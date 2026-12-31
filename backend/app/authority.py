@@ -4,6 +4,7 @@ from collections.abc import Callable
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, field, replace
 from datetime import datetime
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
@@ -301,14 +302,52 @@ WORKSPACE_READ_TABLES = frozenset({"operating_teams", "operating_team_members", 
 SHARED_READ_TABLES = frozenset({"agent_model_catalog_entries"})
 
 
-def _pm_team_read_scope(authority, tables):
-    """Peers on the caller's live team with a role in a project the PM manages."""
-    if authority.kind != "agent" or authority.actor_role != "pm" or authority.actor_id is None:
-        return None
-    managed = tuple(pid for pid in authority.projects if authority.allows(pid, "manage"))
-    if not managed:
-        return None
+@dataclass(frozen=True)
+class _ReadScope:
+    """Everything about a caller that decides its row conditions, and nothing else.
 
+    It is the only argument of ``_build_scope_conditions`` and the key the built
+    conditions are kept by. Do not pass that function the authority, the session
+    or a single value beside this one: a condition could then depend on something
+    the key does not hold, and a caller could get the rows of another. A rule that
+    needs one more value adds a field here, which makes it part of the key.
+    """
+
+    # A mapped class without a condition is unrestricted, so a class mapped later must change the key.
+    mappers: frozenset
+    projects: tuple[int, ...]
+    workspace_read: bool
+    # The projects whose team a PM agent reads. Empty for everybody else, and for writes.
+    managed: tuple[int, ...]
+    person: bool
+    principal_id: int | None
+    actor_id: int | None
+    profile_id: int | None
+    session_id: int | None
+
+
+def _read_scope(authority, *, reading):
+    from app.database import Base
+    workspace_read = authority.workspace_role is not None
+    managed = ()
+    if (reading and not workspace_read and authority.kind == "agent" and authority.actor_role == "pm"
+            and authority.actor_id is not None):
+        managed = tuple(pid for pid in authority.projects if authority.allows(pid, "manage"))
+    return _ReadScope(
+        mappers=Base.registry.mappers,
+        projects=tuple(pid for pid in authority.projects if authority.allows(pid, "read")),
+        workspace_read=workspace_read,
+        managed=managed,
+        person=authority.kind == "human",
+        principal_id=authority.principal_id,
+        actor_id=authority.actor_id,
+        profile_id=authority.profile_id,
+        session_id=authority.session_id,
+    )
+
+
+def _pm_team_read_scope(actor_id, managed, tables):
+    """Peers on the caller's live team with a role in a project the PM manages."""
     members = tables["agent_team_topology_members"]
     controller = members.alias("controller")
     peer = members.alias("peer")
@@ -321,7 +360,7 @@ def _pm_team_read_scope(authority, tables):
                           .join(peer, peer.c.topology_id == topology.c.id)
                           .join(principals, principals.c.agent_actor_id == peer.c.actor_id)
                           .join(roles, roles.c.principal_id == principals.c.id))
-             .where(controller.c.actor_id == authority.actor_id, controller.c.role == "pm",
+             .where(controller.c.actor_id == actor_id, controller.c.role == "pm",
                     controller.c.lifecycle_state != "disabled", topology.c.state != "disabled",
                     peer.c.lifecycle_state != "disabled", principals.c.enabled.is_(True),
                     roles.c.project_id.in_(managed)).correlate(None))
@@ -330,11 +369,28 @@ def _pm_team_read_scope(authority, tables):
 
 
 def _scope_conditions(authority, *, reading=False):
+    """The row condition of every scoped model for this caller, built anew."""
+    return _build_scope_conditions(_read_scope(authority, reading=reading))
+
+
+def _kept_scope_conditions(session, authority, *, reading):
+    """The same conditions, built once for consecutive statements of one caller in one transaction.
+
+    Only the last ones are kept, in the session itself. They are used for an equal
+    scope only, so replacing the session's authority needs no further step here.
+    """
+    scope = _read_scope(authority, reading=reading)
+    kept = session.info.get("scope_conditions")
+    if kept is None or kept[0] != scope:
+        kept = session.info["scope_conditions"] = (scope, _build_scope_conditions(scope))
+    return kept[1]
+
+
+def _build_scope_conditions(scope):
     from app.database import Base
     tables = Base.metadata.tables
-    projects = tuple(pid for pid in authority.projects if authority.allows(pid, "read"))
-    workspace_read = authority.workspace_role is not None
-    team = _pm_team_read_scope(authority, tables) if reading and not workspace_read else None
+    projects, workspace_read = scope.projects, scope.workspace_read
+    team = _pm_team_read_scope(scope.actor_id, scope.managed, tables) if scope.managed else None
     iterations = tables["iterations"]
     task = tables["tasks"]
     project_condition = iterations.c.project_id.in_(projects)
@@ -345,17 +401,17 @@ def _scope_conditions(authority, *, reading=False):
                           or_(task.c.project_id.in_(projects), task.c.project_id.is_(None)))
     task_ids = select(task.c.id).where(task_condition)
     conditions = {}
-    for mapper in Base.registry.mappers:
+    for mapper in scope.mappers:
         table = mapper.local_table
         c = table.c
         name = table.name
         condition = None
         if name in {"time_entries", "time_entry_revisions"}:
-            condition = and_(c.principal_id == authority.principal_id, c.project_id.in_(projects)) if authority.kind == "human" and authority.principal_id is not None else false()
+            condition = and_(c.principal_id == scope.principal_id, c.project_id.in_(projects)) if scope.person and scope.principal_id is not None else false()
         elif name in {"task_deletion_fences", "planning_state"}:
             condition = false()
         elif name in {"task_subscriptions", "inbox_notifications"}:
-            condition = and_(c.principal_id == authority.principal_id, c.task_id.in_(task_ids)) if authority.principal_id is not None else false()
+            condition = and_(c.principal_id == scope.principal_id, c.task_id.in_(task_ids)) if scope.principal_id is not None else false()
         elif name == "projects":
             condition = c.id.in_(projects)
         elif name == "iterations":
@@ -368,12 +424,12 @@ def _scope_conditions(authority, *, reading=False):
             releases = tables["releases"]
             condition = c.release_id.in_(select(releases.c.id).where(releases.c.project_id.in_(projects)))
         elif name == "saved_views":
-            condition = or_(c.owner_principal_id == authority.principal_id if authority.principal_id is not None else false(),
-                            c.created_by_session_id == authority.session_id if authority.session_id is not None else false(),
+            condition = or_(c.owner_principal_id == scope.principal_id if scope.principal_id is not None else false(),
+                            c.created_by_session_id == scope.session_id if scope.session_id is not None else false(),
                             c.scope.in_(["shared", "system"]) if workspace_read else false())
         elif name == "plan_shares":
-            condition = or_(c.owner_principal_id == authority.principal_id if authority.principal_id is not None else false(),
-                            c.created_by_session_id == authority.session_id if authority.session_id is not None else false())
+            condition = or_(c.owner_principal_id == scope.principal_id if scope.principal_id is not None else false(),
+                            c.created_by_session_id == scope.session_id if scope.session_id is not None else false())
         elif "project_id" in c:
             condition = c.project_id.in_(projects)
             if "iteration_id" in c:
@@ -393,18 +449,18 @@ def _scope_conditions(authority, *, reading=False):
             if workspace_read:
                 condition = or_(condition, and_(c.project_hint_id.is_(None), c.iteration_hint_id.is_(None)))
         elif name == "user_sessions":
-            condition = c.principal_id == authority.principal_id if authority.principal_id is not None else c.id == authority.session_id
+            condition = c.principal_id == scope.principal_id if scope.principal_id is not None else c.id == scope.session_id
         elif name == "calendars":
             direct = select(iterations.c.calendar_id).where(project_condition)
             annual = tables["iteration_annual_calendars"]
             selected = direct.union(select(annual.c.calendar_id).where(annual.c.iteration_id.in_(iteration_ids)))
             condition = true() if workspace_read else c.id.in_(selected)
         elif name in {"profile_availability", "profile_absences"}:
-            condition = c.profile_id == authority.profile_id if authority.profile_id is not None else false()
+            condition = c.profile_id == scope.profile_id if scope.profile_id is not None else false()
         elif name == "team_member_profiles":
-            condition = true() if workspace_read else c.id == authority.profile_id
+            condition = true() if workspace_read else c.id == scope.profile_id
         elif name == "team_member_profile_skills":
-            condition = true() if workspace_read else c.profile_id == authority.profile_id
+            condition = true() if workspace_read else c.profile_id == scope.profile_id
         elif "team_member_id" in c:
             members = tables["team_members"]
             condition = c.team_member_id.in_(select(members.c.id).where(members.c.iteration_id.in_(iteration_ids)))
@@ -413,9 +469,9 @@ def _scope_conditions(authority, *, reading=False):
         elif name in SHARED_READ_TABLES:
             condition = true()
         elif "principal_id" in c and name not in {"principals", "identity_subjects"}:
-            condition = c.principal_id == authority.principal_id
+            condition = c.principal_id == scope.principal_id
         elif "actor_id" in c and not workspace_read:
-            condition = c.actor_id == authority.actor_id
+            condition = c.actor_id == scope.actor_id
         # Extend only roster evidence. Keep other actor records and all writes self-scoped.
         if team is not None:
             peers, profiles = team
@@ -427,7 +483,7 @@ def _scope_conditions(authority, *, reading=False):
                 condition = or_(condition, c.profile_id.in_(profiles))
         if condition is not None:
             conditions[mapper.class_] = condition
-    return conditions
+    return MappingProxyType(conditions)
 
 
 @event.listens_for(Session, "do_orm_execute")
@@ -459,7 +515,7 @@ def scope_orm_operation(state):
         if authority.kind == "agent" and (state.is_update or state.is_delete):
             _check_bulk_write(state, authority)
         return
-    conditions = _scope_conditions(authority, reading=state.is_select)
+    conditions = _kept_scope_conditions(state.session, authority, reading=state.is_select)
     if state.is_select:
         state.statement = state.statement.options(*[with_loader_criteria(model, predicate, include_aliases=True)
                                                     for model, predicate in conditions.items()])
@@ -806,11 +862,13 @@ def authorize_domain_writes(session, _flush_context, _instances):
 
 
 @event.listens_for(Session, "after_transaction_end")
-def forget_audited_objects(session, transaction):
+def forget_transaction_state(session, transaction):
     # One audit row per object and transaction: a later transaction on the
-    # same session audits its own writes again.
+    # same session audits its own writes again. It also builds its own row
+    # conditions. A savepoint or a flush has a parent and forgets nothing.
     if transaction.parent is None:
         session.info.pop("authority_audited", None)
+        session.info.pop("scope_conditions", None)
 
 
 @event.listens_for(Session, "after_soft_rollback")
