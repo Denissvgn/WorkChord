@@ -33,7 +33,8 @@ therefore runs between two tests and never by itself inside one
 (`tests/support/garbage.py`). What is alive after it is left out of later
 collections. A test that calls `gc.collect()` itself pays for what earlier tests
 left; `gc.freeze()` before and `gc.unfreeze()` after keep its later collections
-small.
+small. `gc.unfreeze()` also releases what the suite has set aside, so the next
+collection between two tests looks at all of it again, which can take seconds.
 
 Tests that drive the iteration CLI as a separate process start it with
 `tests/support/preloaded_cli.py`. `PreloadedCli` forks each process from a

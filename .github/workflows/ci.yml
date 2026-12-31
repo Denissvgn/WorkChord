@@ -10,9 +10,12 @@ on:
 permissions:
   contents: read
 
+# A newer run stops the older run of the same pull request. Outside pull requests a run is the proof for
+# exactly its commit, so none is stopped or replaced: they wait for each other, at most 100 of them.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
 
 jobs:
   changes:

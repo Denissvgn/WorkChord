@@ -16,6 +16,17 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 class DatabaseShards(unittest.TestCase):
+    def test_every_file_of_the_heavy_shard_exists(self):
+        sys.path.insert(0, str(ROOT / "backend/tests/support"))
+        try:
+            import database_shards
+        except ImportError:
+            self.skipTest("pytest is not installed")
+        finally:
+            sys.path.pop(0)
+        missing = sorted(name for name in database_shards.HEAVY_FILES if not (ROOT / "backend/tests" / name).is_file())
+        self.assertEqual(missing, [], "a renamed or removed file would move to the other shard without notice")
+
     def test_shards_cover_the_unsharded_marker_selection_once(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
