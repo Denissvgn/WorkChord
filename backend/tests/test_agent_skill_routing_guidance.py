@@ -1460,23 +1460,42 @@ def test_release_close_decides_every_open_item_before_the_candidate_and_the_go()
     # Every status that is still open is read, snoozed items that are not due included, to the last page.
     query = "&".join(f"status={status}" for status in TriageService.OPEN_STATUSES)
     assert f"`GET /api/triage?{query}`" in details
-    assert "page by page with `offset` until a page is empty" in details
+    assert "Open means " + ", ".join(f"`{status}`" for status in TriageService.OPEN_STATUSES[:-1]) + (
+        f" or `{TriageService.OPEN_STATUSES[-1]}`.") in details
+    # Deciding moves items out of the list, so the pages are all read first.
+    assert ("page by page with `offset` until a page is empty, and decide only then: each decision shifts the "
+            "pages.") in details
     assert "a snoozed item that is not due stays out" in details
     assert "items without a project are missing and nothing says so, so ask the owner to check those." in details
+    assert "Also ask the owner to move here any fault of another project that breaks this release." in details
     assert "Give each item of the release's project, and each without a project, one [recorded decision]" in details
+    assert "the first of these that fits:" in details
+    # What each decision other than a duplicate or a critical fault does.
+    assert "**Not to be done:** decline it with the reason." in details
+    assert ("**Another fault:** make it a task of the next bugfix release. Convert it into that release's iteration "
+            "or, while it has none, into the project backlog") in details
+    assert ("When there is no such release, create it first (`POST /api/projects/{project_id}/releases`), without "
+            "dates.") in details
+    assert "**A request for new work:** accept it or snooze it, with its next step." in details
+    assert "Give the owner the decisions in a [project update](#publish-project-updates)." in details
     # The second reading, and what still counts as open.
     assert ("When you read the list again, decide what arrived since. An item that you snoozed until an answer is "
             "undecided.") in details
-    assert "**One you cannot decide:** ask the owner" in details
+    assert "**One you cannot decide:** ask the owner, with all such questions in one list." in details
+    assert "**Duplicate:** mark it, with its one target." in details
     # Age and priority do not make a critical item less critical, and it blocks the cut.
     assert ("**Critical**, however old and whatever its priority hint: a security or access fault, loss of data, a "
             "failed upgrade, a blocked main workflow, or a regression of this release. It joins this release."
             ) in details
-    assert "blocks the cut, and so does every other critical item of step 1" in blocking
+    assert ("blocks the cut, and so does every other critical item of step 1: fix it, merge the fix on the gate, "
+            "and confirm again.") in blocking
     assert ("Only the owner's recorded decision keeps a critical item that is no regression out of the release, and "
             "it then goes to the next bugfix release.") in blocking
     assert "such as an older one that is not critical, does not block the cut" in blocking
-    assert "decide it as in step 1" in blocking
+    assert "decide it as in step 1, and name it in the final project update." in blocking
+    closing = _normalized("agent-skills/workchord-pm/references/verification-rework-and-recovery.md").split(
+        "Closing tasks depend on each other")[1].split("### ")[0]
+    assert "the cut needs the final confirmation, the second reading of Triage in step 1 and a green base" in closing
     assert ("Before a release, decide every open item, as the first step of [Close a release]"
             "(verification-rework-and-recovery.md#close-a-release) says.") in _normalized(
                 "agent-skills/workchord-pm/references/intake-planning-and-task-briefs.md")
@@ -1497,10 +1516,17 @@ async def test_release_triage_step_keeps_issued_work_and_asks_the_owner() -> Non
     assert "Its step 2 is here the conversion of the item" in step
     assert ("`tags` and `priority` included, or the item's are copied, and as `depends_on` what the fix waits "
             "for.") in step
-    assert "only when the task or item that owns it is in this release, or joins it, and is not yet accepted" in step
+    assert ("A critical fault is a duplicate only when the task or item that owns it is in this release or joins it, "
+            "stays out by the owner's recorded decision, or has an accepted fix that this release already contains. "
+            "First confirm that an accepted fix covers this report.") in step
+    # Urgent work needs a running iteration.
+    assert ("When no iteration of the release runs, first [create or choose one, and staff it]"
+            "(team-capacity-and-calendar.md); a new row can [stop issued work]"
+            "(assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale).") in step
     assert ("Leave the request unlinked: a link [stops the target task's issued work]"
             "(assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale)") in step
-    assert "sending that release's `task_ids` and the new one" in step
+    assert ("Add the task with `PUT /api/releases/{release_id}`, sending that release's `task_ids` and the new one."
+            ) in step
 
     # A link is made only on request, and the conversion takes what the step tells the PM to send.
     assert TriageDuplicateRequest.model_fields["link_request_to_duplicate_task"].default is False

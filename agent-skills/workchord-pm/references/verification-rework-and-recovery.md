@@ -696,19 +696,22 @@ these, so run them in parallel.
 Open means `new`, `accepted` or `snoozed`. Read them with
 `GET /api/triage?status=new&status=accepted&status=snoozed` (MCP
 `workspace_list_triage_items` with `statuses`), page by page with `offset`
-until a page is empty; without the statuses, a snoozed item that is not due
-stays out. With managed sign-in the list holds only what your roles open: when
-`GET /api/auth/me` shows you no role in the workspace, items without a project
-are missing and nothing says so, so ask the owner to check those.
+until a page is empty, and decide only then: each decision shifts the pages.
+Without the statuses, a snoozed item that is not due stays out. With managed
+sign-in the list holds only what your roles open: when `GET /api/auth/me` shows
+you no role in the workspace, items without a project are missing and nothing
+says so, so ask the owner to check those. Also ask the owner to move here any
+fault of another project that breaks this release.
 
 Give each item of the release's project, and each without a project, one
 [recorded decision](intake-planning-and-task-briefs.md#choose-a-disposition),
 the first of these that fits:
 
 - **Duplicate:** mark it, with its one target. A critical fault is a duplicate
-  only when the task or item that owns it is in this release, or joins it, and
-  is not yet accepted. Leave the request unlinked: a link [stops the target
-  task's issued
+  only when the task or item that owns it is in this release or joins it, stays
+  out by the owner's recorded decision, or has an accepted fix that this
+  release already contains. First confirm that an accepted fix covers this
+  report. Leave the request unlinked: a link [stops the target task's issued
   work](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale),
   and with managed sign-in a key without a workspace role is refused it.
 - **Critical**, however old and whatever its priority hint: a security or
@@ -716,6 +719,9 @@ the first of these that fits:
   regression of this release. It joins this release. Ask the owner first,
   because the scope changes, then follow [Add urgent work during an active
   iteration](assignment-scheduling-and-delivery-control.md#add-urgent-work-during-an-active-iteration).
+  When no iteration of the release runs, first [create or choose one, and staff
+  it](team-capacity-and-calendar.md); a new row can [stop issued
+  work](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale).
   Its step 2 is here the conversion of the item
   (`workspace_convert_triage_to_task`): send all that the step names, `tags`
   and `priority` included, or the item's are copied, and as `depends_on` what
