@@ -578,7 +578,9 @@ recheck for the first row that fits.
 
 Confirm each finding with a throwaway probe test before you report it, and do
 not commit the probe. Check the skill or documentation text against the code it
-describes. Always look for:
+describes, and each claim of the pull request and the report as you would a claim
+in [release notes](#review-release-notes). Try both sides of each limit that a
+sentence names. Always look for:
 
 - a fix that defers a check and also delays a read-only probe that must answer
   immediately;
@@ -590,11 +592,31 @@ describes. Always look for:
 - a consumer outside the edited files that still expects the old message, code,
   log line, shared-list entry or helper result.
 
+### Look for the missing case
+
+Before you read the worker's tests and `cases`, write your own list from the brief
+and the code at the base, with expected results as for [matrix
+rows](#write-the-matrix). Then try what either list lacks:
+
+- a state, missing value, role, writer or order of events that no test names, such
+  as a change between two reads or one undone again, also reached by combining
+  steps, while a permitted user still gets through;
+- the exception that a list of exceptions lacks;
+- "none", zero or a time where the fact is not recorded;
+- a difference from the base, or between two actions given quickly and slowly,
+  that no criterion asks for;
+- the most extreme value that the system accepts;
+- queries or requests that grow with the records.
+
+A check script that follows the code's reasoning shares its mistake. When a
+candidate repairs a finding, look for the same fault elsewhere.
+
 ### Challenge the evidence
 
 Rebuild the submission from its evidence alone: `repository`, `base` and `head`
 from `delivery_trace`, each command, and each outcome. You must not need the
-worker's chat, folder or session. The worker records `checks`, `consumers`,
+worker's chat, folder or session. The worker records `cases`, `checks`,
+`consumers`,
 `negative_controls`, `gaps`, `not_applicable` and `risks`. The server does not
 check these fields, so you do:
 
@@ -807,8 +829,9 @@ On the second finding about the same behavior, consolidate the reachable
 cases into one rework handoff, in the form of [matrix rows](#write-the-matrix).
 For an interrupted operation, include the cases that its contract
 supports, such as a saved response, unknown outcome, or exhausted retry.
-Record which cases already pass. Ask the assigned worker to correct the
-shared decision and return a result for each affected case. Recheck the
+Record which cases already pass and say what the findings share. Ask the assigned
+worker to correct the shared decision and return a result for each affected
+case. Recheck the
 changed behavior and give the formal verdict on the exact submitted candidate.
 
 When the timeline already holds a Request changes for this task, yours is at least

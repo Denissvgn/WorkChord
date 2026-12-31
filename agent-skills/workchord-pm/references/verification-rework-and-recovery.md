@@ -77,8 +77,9 @@ execution capacity while the task is still active.
 
 ### Name the risks for the reviewer
 
-Read the diff and the worker's `risks`, `gaps` and `consumers` before you hand
-the work over, and turn what you find into questions. A risk that you only
+Read the diff and the worker's `cases`, `risks`, `gaps` and `consumers` before you
+hand the work over, and turn what you find, a missing list included, into
+questions. A risk that you only
 think, or that you mention as a remark, is easily passed over.
 
 | What you see | Ask |
@@ -1649,6 +1650,7 @@ its answer.
 | --- | --- | --- |
 | Findings keep coming from work that the brief did not ask for | **Smaller scope** | Move the work beyond the acceptance criteria to Triage, name it in the brief's `exclusions`, and have it taken out of the candidate. The criteria stay as they are |
 | The same reasoning, context or tool gap returns, or this worker does not get further | **Another model or worker** | Another model only on the evidence that [Handle model evidence and escalation](#handle-model-evidence-and-escalation) asks for: take the next entry of `escalation` in `brief.routing`, or do what `after_last_rung` there says when none is left (ask the owner when it says nothing). Change it as in step 3 of [Route models across a batch](#route-models-across-a-batch), and check the reviewer against every contributor again |
+| Each rejection finds another form of one fault in the rule itself, such as one more exception that a list lacks | **A question to the owner** about the design, not another repair | Search for further forms first. Make one option a design that removes the cause, such as the rule turned round, beside the repair of the known forms, and ask as in the next row |
 | A criterion is unclear, contradictory or cannot be met, the cost is no longer what the owner expects, or you want to go on with the same scope and worker | **A question to the owner** | Ask one question with the options and what each costs. Dispatch nothing until the answer is there |
 
 Never weaken an acceptance criterion without the owner's decision. Dropping one of

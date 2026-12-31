@@ -94,7 +94,8 @@ Do not force it through the normal planned-ready list. Read the latest review's
 `criteria` packet, whether an agent reviewer or a person wrote it: each entry
 names a criterion `id` and `revision`, a `result` of `pass`, `fail`, or
 `not_checked`, and a `note`. Fix every `fail`, and check `not_checked` criteria
-again before you submit.
+again before you submit. Before you repair a finding, look for every other place
+of the same kind, and repair or report each.
 
 When the timeline holds two or more Request changes for the task, it comes back with
 an acceptance matrix that the PM and the reviewer signed. Read it from the `reason` of
@@ -203,6 +204,34 @@ For a real out-of-scope issue:
 
 Do not convert the discovery to a task, assign it, reorder it, or absorb it into
 the current work. Those are PM decisions.
+
+## Before You Build
+
+Tests pass for the cases that you thought of. Before you edit, list the cases that
+the change has to decide, each with its expected result:
+
+| When the change | List |
+| --- | --- |
+| Depends on a state, role, time or history | Every value the code can hold, empty and missing included; every writer, such as other clients, imports, restores and jobs; the orders in which they can act, also between two reads behind one decision, and changes that are undone again; records older than a new field |
+| Follows a rule with conditions or exceptions | Their combinations. Better, turn exceptions round: refused or unknown unless a named fact proves otherwise |
+| Shows a value that can be missing | What it says then: "none" and zero do not mean "not known" |
+| Changes existing behavior | The same calls at the base and at your head, failing ones too, and the criterion that asks for each difference; two actions in quick succession beside the same two given slowly, which must end alike |
+| Takes entered input | The most extreme value accepted, not only an invalid one, such as a date centuries away. Ask whether a value lies in an entered range; do not walk through it |
+| Reads more as data grows | Queries or requests for few and for many records, at base and head |
+| Writes, or can stop halfway | What stays saved, and what the caller learns, when it is refused, interrupted or repeated |
+| Adds or changes a sentence in documentation, help, a message or your report | What makes it true, tried on both sides of each limit it names |
+
+Take each expected result as for a [matrix row](#write-the-matrix), also in a
+script that checks your rule, or the script repeats your mistake. Keep the list in
+your evidence as `cases`, with each row that does not apply under `not_applicable`,
+and ask the PM about a decision that the brief does not make. When the assignment
+asks for a check of the list first, record it in an `agent.checkpoint` event, or
+send it to your coordinator, and wait before you edit.
+
+**Example.** Only an order that never left the warehouse is refunded without
+approval. A version that refuses orders marked shipped passes its tests, but misses
+an order shipped in part, returned and reopened, or imported without a mark. The
+rule turned round refunds only when the records show that nothing left.
 
 ## Check Interface Changes
 

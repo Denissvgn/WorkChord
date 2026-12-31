@@ -1569,3 +1569,101 @@ def test_role_guides_agree_with_the_triage_step_of_a_release() -> None:
         names = _read(f"agent-skills/workchord-{role}/references/workflow-and-names.md")
         (row,) = [line for line in names.splitlines() if line.startswith("| Convert |")]
         assert "in the project backlog for later" in row and "convert-to-backlog" in row, role
+
+
+def _case_list_guidance() -> tuple[str, dict[str, str]]:
+    """The worker's section on the list of cases as one line, and its table by kind of change."""
+    worker = _read("agent-skills/workchord-worker/references/task-context-and-scope.md")
+    section = worker.split("\n## Before You Build\n")[1].split("\n## ")[0]
+    rows = dict(re.findall(r"^\| (.+?) \| (.+) \|$", section, re.MULTILINE))
+    assert rows.pop("When the change") == "List"
+    rows.pop("---", None)
+    return " ".join(section.split()), rows
+
+
+@pytest.mark.contract
+def test_worker_lists_the_missing_cases_before_the_first_edit() -> None:
+    section, rows = _case_list_guidance()
+    assert "Before you edit, list the cases that the change has to decide, each with its expected result" in section
+    state = rows["Depends on a state, role, time or history"]
+    for part in ("empty and missing included", "every writer", "also between two reads behind one decision",
+                 "changes that are undone again", "records older than a new field"):
+        assert part in state, part
+    assert "turn exceptions round: refused or unknown unless a named fact proves otherwise" in rows[
+        "Follows a rule with conditions or exceptions"]
+    assert 'do not mean "not known"' in rows["Shows a value that can be missing"]
+    assert rows["Changes existing behavior"].startswith("The same calls at the base and at your head, failing ones too")
+    assert "The most extreme value accepted, not only an invalid one" in rows["Takes entered input"]
+    assert rows["Reads more as data grows"] == "Queries or requests for few and for many records, at base and head"
+    assert "refused, interrupted or repeated" in rows["Writes, or can stop halfway"]
+    assert "both sides of each limit" in rows["Adds or changes a sentence in documentation, help, a message or your report"]
+    # One rule for expected results: the matrix section says where they come from.
+    assert "Take each expected result as for a [matrix row](#write-the-matrix)" in section
+    assert "record it in an `agent.checkpoint` event, or send it to your coordinator, and wait before you edit" in section
+    skill = _normalized("agent-skills/workchord-worker/SKILL.md")
+    assert ("Before the first edit, list the cases that the change has to decide, as in [Before You Build]"
+            "(references/task-context-and-scope.md#before-you-build).") in skill
+    assert skill.index("#before-you-build") < skill.index("## Begin Or Resume")
+    context = _normalized("agent-skills/workchord-worker/references/task-context-and-scope.md")
+    assert "Before you repair a finding, look for every other place of the same kind, and repair or report each." in context
+
+    # A worker may write that event, and the submit evidence takes the list.
+    from app.schemas.agent import TaskEventCreate
+    from app.schemas.agent_team_setup import ROLE_SCOPE_PRESETS
+
+    assert TaskEventCreate(event_type="agent.checkpoint", payload={"cases": ["a: b"]}).payload["cases"]
+    assert "events:write" in ROLE_SCOPE_PRESETS["worker-v1"]
+    fields = {name: 1 for name in ("assignment_id", "run_id", "claim_generation", "expected_task_version")}
+    submit = AgentWorkSubmit(**fields, claim_id="c" * 16, summary="done", evidence={"cases": ["a: b"]})
+    assert submit.evidence["cases"] == ["a: b"]
+
+
+@pytest.mark.contract
+def test_reviewer_writes_an_own_list_of_cases_before_reading_the_workers() -> None:
+    review = _read("agent-skills/workchord-reviewer/references/review-packet-and-verdict.md")
+    probe = review.split("\n## Probe Beyond The Diff\n")[1].split("\n## ")[0]
+    section = " ".join(probe.split("\n### Look for the missing case\n")[1].split("\n### ")[0].split())
+    assert section.startswith("Before you read the worker's tests and `cases`, write your own list from the brief")
+    for part in ("missing value", "a change between two reads or one undone again", "a permitted user still gets through",
+                 "the exception that a list of exceptions lacks", "where the fact is not recorded",
+                 "a difference from the base", "the most extreme value that the system accepts",
+                 "queries or requests that grow with the records", "look for the same fault elsewhere"):
+        assert part in section, part
+    assert "each claim of the pull request and the report as you would a claim in [release notes](#review-release-notes)" in (
+        " ".join(probe.split()))
+    assert "\n## Review Release Notes\n" in review
+    skill = _normalized("agent-skills/workchord-reviewer/SKILL.md")
+    assert skill.index("#look-for-the-missing-case") < skill.index("Then build the review packet")
+    assert "say what the findings share" in " ".join(review.split())
+
+
+@pytest.mark.contract
+def test_pm_asks_for_the_cases_and_turns_one_fault_twice_into_a_design_question() -> None:
+    from app.schemas.agent import AgentTaskAssignmentCreate
+
+    intake = _normalized("agent-skills/workchord-pm/references/intake-planning-and-task-briefs.md")
+    before_dispatch = intake.split("## Check the briefs before dispatch")[1].split("## Record an Owner's Approval")[0]
+    assert "Ask for the cases before the build: in the assignment's `reason`" in before_dispatch
+    assert "keep the list in its evidence as `cases`" in before_dispatch
+    assert "have someone who will not review the result read the list before the build" in before_dispatch
+    assert ("names a gap in a criterion is not [optional hardening](verification-rework-and-recovery.md"
+            "#classify-each-finding): have the gap closed before the submission.") in before_dispatch
+    assert "reason" in AgentTaskAssignmentCreate.model_fields
+    assert "ask for the worker's list of cases as described there." in _normalized("agent-skills/workchord-pm/SKILL.md")
+
+    recovery = _read("agent-skills/workchord-pm/references/verification-rework-and-recovery.md")
+    assert "the worker's `cases`, `risks`, `gaps` and `consumers`" in " ".join(recovery.split())
+    decide = recovery.split("\n### Decide before another round\n")[1].split("\n## ")[0]
+    choices = [line.split(" | ") for line in decide.split("**Choose one.**")[1].split("\n\n")[1].splitlines()[2:]]
+    decisions = [cells[1] for cells in choices]
+    # The design question is one of the three decisions of the table, not a fourth one.
+    assert decisions == ["**Smaller scope**", "**Another model or worker**",
+                         "**A question to the owner** about the design, not another repair",
+                         "**A question to the owner**"]
+    design = " | ".join(choices[2])
+    assert "another form of one fault in the rule itself" in design
+    assert "a design that removes the cause" in design and "beside the repair of the known forms" in design
+
+    delivery = _normalized("agent-skills/workchord-pm/references/assignment-scheduling-and-delivery-control.md")
+    assert ("After a second formal rejection, [decide before another round]"
+            "(verification-rework-and-recovery.md#decide-before-another-round) first.") in delivery

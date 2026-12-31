@@ -114,7 +114,9 @@ independent verification when assessing historical evidence.
    while the PM names you as its one user, and pause and tell the PM when someone
    else uses what you write to. Follow
    [Use Only What Is Yours](references/review-packet-and-verdict.md#use-only-what-is-yours).
-5. Build the review packet described in
+5. Write your own [list of
+   cases](references/review-packet-and-verdict.md#look-for-the-missing-case)
+   first. Then build the review packet described in
    [review-packet-and-verdict.md](references/review-packet-and-verdict.md):
    one result for every acceptance criterion, with evidence you checked. When
    the work is the text of release notes, also follow

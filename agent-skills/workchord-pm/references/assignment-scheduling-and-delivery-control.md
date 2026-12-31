@@ -1068,7 +1068,9 @@ run-to-artifact links from authorized reads if the worker could not see them.
 Identify any missing evidence and who can supply it. First [check for
 leftovers](#check-for-leftovers) of the worker.
 If a review returns to the same decision a second time, route one consolidated
-set of cases to the assigned worker and keep the independent reviewer.
+set of cases to the assigned worker and keep the independent reviewer. After a
+second formal rejection, [decide before another
+round](verification-rework-and-recovery.md#decide-before-another-round) first.
 
 For executing work:
 

@@ -144,6 +144,9 @@ governs what you do. Report the gap to the PM once, as described in
 [task-context-and-scope.md](references/task-context-and-scope.md#report-plan-gaps-without-repairing-them),
 so the plan people read matches the work you do.
 
+Before the first edit, list the cases that the change has to decide, as in
+[Before You Build](references/task-context-and-scope.md#before-you-build).
+
 ## Begin Or Resume
 
 Report the runtime alias you actually observed, including its effort suffix

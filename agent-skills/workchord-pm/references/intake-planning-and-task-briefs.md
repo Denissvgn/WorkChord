@@ -358,6 +358,16 @@ these five checks:
 Fix a brief that fails a check before dispatch, and re-read readiness after the
 patch.
 
+Ask for the cases before the build: in the assignment's `reason`, ask the worker to
+list the states and how they are reached, the differences from the base, extreme
+input and the growth of reads, with expected results, and to keep the list in its
+evidence as `cases`. Your reading of the diff later does not replace it. For a task
+with many cases, have someone who will not review the result read the list before
+the build.
+A remark that calls itself not blocking but names a gap in a criterion is not
+[optional hardening](verification-rework-and-recovery.md#classify-each-finding):
+have the gap closed before the submission.
+
 ## Record an Owner's Approval
 
 An owner sometimes approves a design or a decision outside WorkChord. Agent keys
