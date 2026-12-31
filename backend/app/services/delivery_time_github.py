@@ -13,6 +13,7 @@ import logging
 import re
 import time
 from collections.abc import Awaitable, Callable
+from dataclasses import replace
 from typing import Any, Optional
 from urllib.parse import quote
 
@@ -22,7 +23,11 @@ from sqlalchemy import select
 from app.admin_read import redact_text
 from app.authority import internal_authority
 from app.models.agent import AgentRun
+from app.models.task import Task
 from app.query_limits import CollectionLimitExceededError
+from app.services.delivery_checks import CheckRun, summarize
+from app.services.delivery_deployment import Deployment, Work, next_to_compare
+from app.services.delivery_evidence import project_deployments, task_releases
 from app.services.delivery_time import parse_time
 from app.services.delivery_time_service import DeliveryTimeService, Recorded
 from app.services.external_link_service import ExternalLinkService
@@ -115,6 +120,8 @@ class FurtherReads:
         self.began = began
         self.sent = 0
         self.stopped: Optional[str] = None
+        # The lists that ended before the number of items they said to have.
+        self.cut: set[str] = set()
         # Pull request and run of every run whose own read failed, the latest failure last.
         self.failed: list[tuple[str, int]] = []
 
@@ -136,14 +143,21 @@ class FurtherReads:
             raise Unread(code) from error
 
     async def pages(self, path: str, name: str) -> list[Any]:
-        """Every page of a list, or none of it."""
+        """Every page of a list, or none of it.
+
+        A filtered list can end before the number of items it says it has, because GitHub gives only so many
+        results. Such a path is noted in ``cut``.
+        """
         found: list[Any] = []
         page = 1
         while True:
             answer = _object(await self.get(f"{path}&per_page={PAGE}&page={page}"))
             rows, total = _list(answer.get(name)), _number(answer.get("total_count"))
             found += rows
-            if len(found) >= total or not rows:
+            if len(found) >= total:
+                return found
+            if not rows:
+                self.cut.add(path)
                 return found
             page += 1
 
@@ -173,6 +187,7 @@ async def read_further(db, github: GitHubStatusService, task_id: int, fetched: l
         await db.rollback()
         return None
     deployments = await service.deployments_to_ask(task_id)
+    project = await _project_deployments(db, task_id)
     newest = await db.scalar(select(AgentRun.pr_url).where(AgentRun.task_id == task_id, AgentRun.status == "succeeded")
                              .order_by(AgentRun.id.desc()).limit(1))
     delivered = pull_request_key(newest)
@@ -182,7 +197,7 @@ async def read_further(db, github: GitHubStatusService, task_id: int, fetched: l
 
     reads = FurtherReads(github, began)
     facts: dict[str, Any] = {"read_at": github._now_iso(), "covered": [], "unread": [], "failed_runs": {},
-                             "runs": [], "commits": [], "contains": []}
+                             "runs": [], "commits": [], "contains": [], "post_merge": [], "not_found": []}
     keys = {f"{item.owner}/{item.repo}#{item.number}".casefold() for item in fetched}
     reads.failed = [(key, run) for _, key, run in sorted(
         (turn, key, run) for key in keys for run, turn in known.failed_runs.get(key, ()))]
@@ -208,9 +223,23 @@ async def read_further(db, github: GitHubStatusService, task_id: int, fetched: l
         await pull.read_jobs(run)
     for pull in pulls:
         pull.name_unread()
+    # Last, so that they take no request from what the elapsed times need. A failure here is no part of those.
+    for pull in pulls:
+        if delivered in {pull.key, None}:
+            await pull.compare_environments(project)
     for turn, (key, run) in enumerate(reads.failed, 1):
         facts["failed_runs"].setdefault(key, []).append([run, turn])
     return facts
+
+
+async def _project_deployments(db, task_id: int) -> list[Deployment]:
+    """Every deployment of the task's project, those of releases that hold the task marked."""
+    project_id = await db.scalar(select(Task.project_id).where(Task.id == task_id))
+    if project_id is None:
+        return []
+    own = (await task_releases(db, [task_id])).get(task_id, set())
+    found = (await project_deployments(db, [project_id])).get(project_id, [])
+    return [replace(item, own=True) if item.release_id in own else item for item in found]
 
 
 async def _tasks_per_pull(db, known: Recorded, fetched: list[FetchedPullRequest]) -> dict[str, int]:
@@ -238,6 +267,8 @@ class _PullReads:
         # What stays unread: stage and code, with the number of runs where it is about single runs.
         self.left: dict[tuple[str, str], Optional[int]] = {}
         self.later: list[dict[str, Any]] = []
+        # Whether GitHub cut the list of runs on the merge commit.
+        self.merge_runs_cut = False
 
     def leave_run(self, stage: str, code: str) -> None:
         self.left[(stage, code)] = (self.left.get((stage, code)) or 0) + 1
@@ -254,6 +285,9 @@ class _PullReads:
                 self.left[(stage, code)] = None
             else:
                 runs = found + runs
+            if stage == "main_checks":
+                self._post_merge(found, code)
+        runs = [{name: value for name, value in run.items() if name != "conclusion"} for run in runs]
         runs = [run for run in runs if not self._stored(run)]
         for run in runs:
             if (self.key, run["workflow_run"]) in self.reads.failed:
@@ -264,6 +298,26 @@ class _PullReads:
             _, code = await self.reads.answer(self.key, self._containment(deployments))
             if code is not None:
                 self.left[("deployment", code)] = None
+
+    def _post_merge(self, runs: Optional[list[dict[str, Any]]], code: Optional[str]) -> None:
+        """The verdict of the checks on the merge commit, from the list of its runs.
+
+        A list that could not be read or was cut, or with a row that could not be used, proves no success.
+        """
+        try:
+            merge = self._merge_commit()
+        except Unread:
+            return
+        if merge is None:
+            return
+        state, counts = "unknown", {}
+        if code is None:
+            usable = not self.merge_runs_cut and not any(stage == "main_checks" for stage, _ in self.left)
+            summary = summarize([CheckRun(run["workflow"], run["workflow_run"], run["status"] == "completed",
+                                          run["conclusion"]) for run in runs], complete=usable)
+            state, counts = summary.state, summary.counts
+        self.facts["post_merge"].append({"pull_request": self.key, "merge_commit": merge, "state": state,
+                                         "counts": counts, "read_at": self.facts["read_at"]})
 
     def name_unread(self) -> None:
         self.facts["unread"] += [{"pull_request": self.key, "stage": stage, "code": code, "runs": self.left[(stage, code)]}
@@ -319,7 +373,9 @@ class _PullReads:
         if merge is None:
             return []
         target = _text(self.observation.get("base_ref"))
-        rows = await self.reads.pages(f"{self.path}/actions/runs?head_sha={merge}", "workflow_runs")
+        listing = f"{self.path}/actions/runs?head_sha={merge}"
+        rows = await self.reads.pages(listing, "workflow_runs")
+        self.merge_runs_cut = listing in self.reads.cut
         return self._counted(rows, "main_checks", target, "push",
                              lambda row: _optional(_text, row.get("head_branch")) == target)
 
@@ -346,6 +402,8 @@ class _PullReads:
                 runs.append({
                     "workflow_run": _number(row.get("id")), "stage": stage, "pull_request": self.key, "target": target,
                     "event": kind, "workflow": _text(row.get("path")), "revision": _commit(row.get("head_sha")),
+                    # Only for the verdict after the merge; a value that is no text counts as none.
+                    "conclusion": value if isinstance(value := row.get("conclusion"), str) else None,
                     "status": _text(row.get("status")), "attempt": _number(row.get("run_attempt")),
                     "created_at": _time(row.get("created_at")), "updated_at": _time(row.get("updated_at"))})
             except Unread as failure:
@@ -400,12 +458,44 @@ class _PullReads:
                 contained, code = await self.reads.answer(self.key, self._compare(merge, revision))
                 if code is not None:
                     failed = code
+                    if code == "not_found":
+                        self.facts["not_found"].append({"merge_commit": merge, "revision": revision})
                     continue
-                self.facts["contains"].append({"deployment_id": row.id, "merge_commit": merge, "contained": contained})
+                self.facts["contains"].append({"deployment_id": row.id, "merge_commit": merge, "contained": contained,
+                                               "revision": revision})
             if contained:
                 return
         if failed is not None:
             raise Unread(failed)
+
+    async def compare_environments(self, deployments: list[Deployment]) -> None:
+        """One comparison more for each environment of the task's releases: what the task page says of it depends
+        on the newest revision there."""
+        try:
+            merge = self._merge_commit()
+        except Unread:
+            return
+        merged_at = parse_time(self.observation.get("merged_at"))
+        if merge is None or merged_at is None or not deployments:
+            return
+        compared = self.known.compared
+        answers = compared.answers(merge, ((item.number, item.revision) for item in deployments))
+        answers |= {item["revision"]: item["contained"] for item in self.facts["contains"] if item["merge_commit"] == merge}
+        not_found = compared.unfound(merge) | {
+            item["revision"] for item in self.facts["not_found"] if item["merge_commit"] == merge}
+        asked = {item["revision"] for name in ("contains", "not_found") for item in self.facts[name]}
+        work = Work(True, merge=merge, merged_at=merged_at, answers=answers, not_found=not_found)
+        for revision in next_to_compare(work, deployments):
+            if revision in asked:
+                continue  # Already answered, or refused, in this catch-up.
+            contained, code = await self.reads.answer(self.key, self._compare(merge, revision))
+            if code is None:
+                newest = max((item for item in deployments if item.revision == revision),
+                             key=lambda item: (item.at, item.number))
+                self.facts["contains"].append({"deployment_id": newest.number, "merge_commit": merge,
+                                               "contained": contained, "revision": revision})
+            elif code == "not_found":
+                self.facts["not_found"].append({"merge_commit": merge, "revision": revision})
 
     async def _compare(self, merge: str, revision: str) -> bool:
         # The second page has the status without the list of changed files.

@@ -624,6 +624,10 @@ async def test_failing_and_pending_checks_name_the_worker_or_reviewer(db_session
     _as(db_session, project)
     github.runs = [{"status": "completed", "conclusion": "failure"}, {"status": "in_progress", "conclusion": None}]
     pull = (await GitHubReconciliationService(db_session).catch_up(task.id))["pull_requests"][0]
+    # A check that failed is not hidden by one that still runs.
+    assert (pull["checks"]["state"], pull["next_owner"], pull["next_action_code"]) == ("failure", "worker", "checks_failing")
+    github.runs = [{"status": "completed", "conclusion": "success"}, {"status": "in_progress", "conclusion": None}]
+    pull = (await GitHubReconciliationService(db_session).catch_up(task.id))["pull_requests"][0]
     assert (pull["checks"]["state"], pull["next_owner"]) == ("pending", "pm")
     github.runs = [{"status": "completed", "conclusion": "timed_out"}]
     pull = (await GitHubReconciliationService(db_session).catch_up(task.id))["pull_requests"][0]

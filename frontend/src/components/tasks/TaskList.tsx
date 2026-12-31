@@ -35,6 +35,8 @@ import { narrowRowIndent, narrowTouchSquareClassName, useNarrowTaskRows } from '
 import { useTaskSelection } from './useTaskSelection';
 import { taskStateChip } from './taskStateChip';
 import { deliveryStateOf } from '../../features/deliveryState';
+import { DeliveryToken } from '../delivery/DeliveryToken';
+import { hasDeliveryLine } from '../delivery/deliveryWords';
 import { getEffectiveEffort } from './taskRowValues';
 import type { TaskRowAssigneeOption } from './TaskRow';
 import { useAssigneeOptions, useTaskRowEdits } from './useTaskRowEdits';
@@ -803,6 +805,7 @@ const TaskItemContent = ({ task, level, ctx, dragHandleProps, dragging = false }
 
     const childProps = (child: Task) => ({ task: child, level: level + 1, ctx });
     const agentRow = agentRowValues(task, ctx.assigneeOptions, ctx.agentFacts);
+    const chip = taskStateChip(task, ctx.taskMap);
 
     return (
         <div className="group">
@@ -814,7 +817,9 @@ const TaskItemContent = ({ task, level, ctx, dragHandleProps, dragging = false }
                 successor={task.successor_task_id ? { id: task.successor_task_id, onOpen: () => ctx.onOpenSuccessor(task.successor_task_id as number) } : null}
                 statusLocked={task.is_composite || Boolean(hasChildren)}
                 priority={task.priority}
-                chip={taskStateChip(task, ctx.taskMap)}
+                chip={chip}
+                delivery={hasDeliveryLine(task) ? <DeliveryToken task={task}
+                    reviewHidden={chip?.kind === 'blocked' || chip?.kind === 'prerequisiteAcceptanceChanged'} /> : undefined}
                 assignee={task.assignee ?? null}
                 assigneeOptions={ctx.assigneeOptions}
                 onAssign={assigneeId => ctx.onAssign(task, assigneeId)}

@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import get_settings
 from app.models.external_link import ExternalLink, ExternalLinkEntityType
 from app.models.task import Task
+from app.services.delivery_checks import check_run, summarize
 from app.services.external_link_service import (
     ExternalLinkService,
     ExternalLinkValidationError,
@@ -53,9 +54,6 @@ class FetchedPullRequest:
     def matches_link(self, link: ExternalLink) -> bool:
         return (link.provider == "github"
                 and pull_request_key(link.url) == f"{self.owner}/{self.repo}#{self.number}".casefold())
-
-_FAILED_CONCLUSIONS = {"failure", "timed_out", "cancelled", "action_required", "startup_failure", "stale"}
-
 
 def parse_github_time(value: Any) -> Optional[datetime]:
     """Parse a GitHub ISO timestamp, or None when it is absent or malformed."""
@@ -339,19 +337,14 @@ class GitHubStatusService:
 
     @staticmethod
     def checks_from_runs(runs_payload: Any) -> dict[str, Any]:
-        """Summarize the check runs GitHub reports for one commit."""
+        """Summarize the check runs GitHub reports for one commit, with how many ended which way."""
         runs = runs_payload.get("check_runs") if isinstance(runs_payload, dict) else None
         if not isinstance(runs, list):
             return {"checks_state": "unknown", "checks_total": None}
-        if not runs:
-            return {"checks_state": "none", "checks_total": 0}
-        if any(run.get("status") != "completed" for run in runs):
-            state = "pending"
-        elif any(run.get("conclusion") in _FAILED_CONCLUSIONS for run in runs):
-            state = "failure"
-        else:
-            state = "success"
-        return {"checks_state": state, "checks_total": len(runs)}
+        usable = [run for item in runs if (run := check_run(item)) is not None]
+        listed = runs_payload.get("total_count")
+        summary = summarize(usable, complete=len(usable) == len(runs) and (type(listed) is not int or listed <= len(runs)))
+        return {"checks_state": summary.state, "checks_total": len(runs), "checks_counts": summary.counts}
 
     async def observe_checks(self, owner: str, repo: str, head_sha: Any) -> dict[str, Any]:
         """Read the checks of the observed head; a read failure is recorded, not raised."""
@@ -644,6 +637,7 @@ class GitHubStatusService:
                 details["applied"] = [{
                     "external_link_id": link.id, "read_at": item.refreshed_at,
                     "checks_sha": None if item.checks.get("checks_error") else item.checks.get("checks_sha"),
+                    **({"checks_counts": item.checks["checks_counts"]} if "checks_counts" in item.checks else {}),
                 } for link, item in applied]
                 # A read older than the stored observation is stale and changes nothing. A failed read is not.
                 stored = {link.id for link, _ in applied}
@@ -703,7 +697,8 @@ class GitHubStatusService:
             "observed_at": refreshed_at,
             "observation_source": "refresh",
             **fetched.observation,
-            **fetched.checks,
+            # The counts stay in the refresh event: older clients compare every key of this metadata they do not know.
+            **{name: value for name, value in fetched.checks.items() if name != "checks_counts"},
         })
         metadata.pop("status_refresh_error", None)
         metadata.pop("status_refresh_error_code", None)

@@ -14,6 +14,8 @@ from typing import Any, Optional
 
 from app.utils.time import as_utc
 
+# The task event that keeps what catch-up read and what was reported.
+STAGES_RECORDED = "delivery.stages_recorded"
 STAGES = ("preparation", "local_qualification", "ci", "review", "main_checks")
 # What a complete history needs, in delivery order.
 HISTORY_STAGES = ("first_commit", "preparation", "local_qualification", "ci", "review", "merge", "main_checks", "deployment")
@@ -318,6 +320,41 @@ def newest_answers(answers: Iterable[dict[str, Any]], *, key: str = "workflow_ru
         if known is None or answer_rank(answer) > answer_rank(known):
             newest[answer[key]] = answer
     return newest
+
+
+@dataclass
+class Compared:
+    """What catch-up stored about merge commits: the checks after the merge and comparisons with deployed revisions."""
+
+    # Per pull request, the newest verdict of the checks on its merge commit.
+    post_merge: dict[str, dict[str, Any]] = field(default_factory=dict)
+    # Per deployment and merge commit, whether the deployed revision contains it.
+    contains: dict[tuple[int, str], bool] = field(default_factory=dict)
+    # The same per merge commit and revision, where the revision was stored.
+    revisions: dict[tuple[str, str], bool] = field(default_factory=dict)
+    # Merge commit and revision that GitHub did not know in the repository.
+    not_found: set[tuple[str, str]] = field(default_factory=set)
+
+    def add(self, payload: dict[str, Any]) -> None:
+        """One record that catch-up wrote."""
+        self.post_merge = newest_answers([*self.post_merge.values(), *payload.get("post_merge", [])], key="pull_request")
+        for item in payload.get("contains", []):
+            self.contains[(item["deployment_id"], item["merge_commit"])] = item["contained"]
+            if revision := item.get("revision"):
+                self.revisions[(item["merge_commit"], revision)] = item["contained"]
+        self.not_found.update((item["merge_commit"], item["revision"]) for item in payload.get("not_found", []))
+
+    def answers(self, merge: str, deployed: Iterable[tuple[int, str]]) -> dict[str, bool]:
+        """Per revision whether it contains the merge commit. ``deployed`` gives deployment ids with their revisions,
+        for comparisons that were stored per deployment."""
+        found = {revision: answer for (commit, revision), answer in self.revisions.items() if commit == merge}
+        for number, revision in deployed:
+            if (number, merge) in self.contains:
+                found.setdefault(revision, self.contains[(number, merge)])
+        return found
+
+    def unfound(self, merge: str) -> set[str]:
+        return {revision for commit, revision in self.not_found if commit == merge}
 
 
 def run_entries(answer: dict[str, Any], **shared: Any) -> list[Entry]:

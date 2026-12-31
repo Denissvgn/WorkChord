@@ -256,3 +256,31 @@ describe('TaskRow on a narrow screen', () => {
         }
     });
 });
+
+describe('the delivery line of a row', () => {
+    const delivery = <span data-delivery-line="notMerged">Not merged</span>;
+    const full = { id: 1, title: 'Task 1', status: 'resolved' as const, chip: { kind: 'inReview' as const }, delivery, onOpen: vi.fn(), menuItems: [] };
+    afterEach(() => { vi.unstubAllGlobals(); });
+
+    it('stands under the title on a one-line row, outside the title button', () => {
+        renderWithProviders(<TaskRow {...full} />);
+        const title = screen.getByRole('button', { name: 'Task 1' });
+        const line = document.querySelector('[data-delivery-line]')!;
+        expect(title.nextElementSibling).toBe(line);
+        expect(title).not.toContainElement(line as HTMLElement);
+    });
+
+    it('is the last line of a narrow row, across it, after the menu', () => {
+        stubNarrowScreen();
+        renderWithProviders(<TaskRow {...full} />);
+        const row = document.querySelector('[data-task-row]')!;
+        const line = document.querySelector('[data-delivery-line]')!;
+        expect(row.lastElementChild).toContainElement(line as HTMLElement);
+        expect(row.lastElementChild).toHaveClass('w-full');
+    });
+
+    it('leaves a row without one as it was', () => {
+        renderWithProviders(<TaskRow {...full} delivery={undefined} />);
+        expect(screen.getByRole('button', { name: 'Task 1' })).toHaveClass('flex-1');
+    });
+});

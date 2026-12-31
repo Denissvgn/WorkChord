@@ -30,6 +30,7 @@ describe('agentDispatchState', () => {
         expect(agentDispatchState({ ...submitted, delivery: 'awaitingReview' })).toBe('waitingForReview');
         expect(agentDispatchState({ ...submitted, delivery: 'inReview' })).toBe('inReview');
         expect(agentDispatchState({ ...submitted, delivery: 'acceptedAwaitingMerge' })).toBe('acceptedAwaitingMerge');
+        expect(agentDispatchState({ ...submitted, delivery: 'acceptedAwaitingClosure' })).toBe('acceptedAwaitingClosure');
     });
 
     it('says the claim expired, not working, once an agent claim ran out', () => {
@@ -74,7 +75,7 @@ describe('agentDispatchState', () => {
         expect(seen).toEqual(listed);
         const labels = Object.values(AGENT_DISPATCH_LABEL_KEY).map(key => key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], englishResources.translation));
         expect(labels).toEqual(['No agent connected', 'Not sent to the agent yet', 'Queued', 'Working', 'Claim expired', 'Implemented',
-            'Awaiting review', 'In review', 'Accepted, awaiting merge', 'Agent status unknown', 'Retained work awaiting delivery',
+            'Awaiting review', 'In review', 'Accepted, awaiting merge', 'Accepted, awaiting closure', 'Agent status unknown', 'Retained work awaiting delivery',
             'Saved · estimate current', 'Saved · review estimate', 'Saved · no estimate yet']);
     });
 

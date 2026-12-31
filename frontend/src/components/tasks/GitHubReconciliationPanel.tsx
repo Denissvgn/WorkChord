@@ -86,7 +86,13 @@ const PullRequest = ({ pull, language, replacementId }: { pull: GitHubPullReconc
                 {headDiffers && <span className="ml-2 text-feedback-warning-foreground">{t('teamwork.ghHeadStale')}</span>}
             </Row>
             <Row label={t('teamwork.ghChecks')}>
-                {checks ?? t('teamwork.ghChecksUnknown')}
+                {/* After a failed read the stored word is what an earlier one saw, so it is told as that. */}
+                {pull.observation_error && checks && pull.observed_at
+                    // A webhook reads no checks, so its time is not the time of this word.
+                    ? pull.observation_source === 'webhook'
+                        ? t('deliveryProgress.earlierRead', { checks })
+                        : t('deliveryProgress.lastRead', { time: when(pull.observed_at), checks })
+                    : checks ?? t('teamwork.ghChecksUnknown')}
                 {Boolean(pull.checks.total) && <> · {t('teamwork.ghChecksTotal', { count: pull.checks.total ?? 0 })}</>}
                 {checksFailure && <span className="ml-2 text-feedback-danger-foreground">
                     {checksAdvice ? `${checksFailure.what} ${checksAdvice}` : checksFailure.what}</span>}

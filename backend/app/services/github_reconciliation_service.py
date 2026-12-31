@@ -20,6 +20,7 @@ from app.models.identity import Principal
 from app.models.task import Task
 from app.models.task_brief import TaskProgressRecord, TaskReviewRecord
 from app.query_limits import MAX_BOUNDED_LIST_ITEMS
+from app.services.delivery_checks import stored_state
 from app.services.external_link_service import ExternalLinkService, ExternalLinkValidationError, current_link_observation
 from app.services.github_status_service import (
     GitHubStatusService, github_reads_refusal, parse_github_time, stored_error_code,
@@ -285,6 +286,8 @@ class GitHubReconciliationService:
             AgentTaskAssignment.task_id == task.id, AgentTaskAssignment.purpose == "verification")
             .order_by(AgentTaskAssignment.id).limit(MAX_BOUNDED_LIST_ITEMS))).all()
         links = await self._pull_links(task.id)
+        from app.services.delivery_evidence import counted_links  # It reads this module's pull request states.
+        counted = frozenset(await counted_links(self.db, task.id, links))
         reads_off = await github_reads_refusal(self.db)
         relation = await relation_for(self.db, task.id)
         replaced = relation is not None and relation.original_task_id == task.id
@@ -292,10 +295,13 @@ class GitHubReconciliationService:
         if replaced:
             replacement = await self.db.get(Task, relation.replacement_task_id)
             if replacement is not None:
+                successor_links = await self._pull_links(replacement.id)
+                successor_counted = frozenset(await counted_links(self.db, replacement.id, successor_links))
                 successor = {"task_id": replacement.id, "status": replacement.status,
-                             "pull_requests": [self._pull(replacement, link, [], [], False, False, None, reads_off=reads_off)
-                                               for link in await self._pull_links(replacement.id)]}
-        pulls = [self._pull(task, link, runs, reviews, accepted, replaced, relation, len(links), candidate, reads_off) for link in links]
+                             "pull_requests": [self._pull(replacement, link, [], [], False, False, None, reads_off=reads_off,
+                                                          counted=successor_counted) for link in successor_links]}
+        pulls = [self._pull(task, link, runs, reviews, accepted, replaced, relation, len(links), candidate, reads_off, counted)
+                 for link in links]
         from app.services import merge_approval_service as approvals
         from app.services.delivery_merge_gate import merge_hold
         hold = await merge_hold(self.db, task) if task.status == "resolved" else None
@@ -333,7 +339,8 @@ class GitHubReconciliationService:
             })
         return rows
 
-    def _pull(self, task, link, runs, reviews, accepted, replaced, relation, link_count=1, candidate=None, reads_off=None):
+    def _pull(self, task, link, runs, reviews, accepted, replaced, relation, link_count=1, candidate=None, reads_off=None,
+              counted: frozenset[int] = frozenset()):
         status, meta = current_link_observation(link)
         state = pull_state(status)
         submissions = self._submissions(link, runs, reviews, link_count == 1, candidate)
@@ -341,7 +348,8 @@ class GitHubReconciliationService:
         head = meta.get("head_sha")
         head_differs = bool(submitted and head and full_commit_sha(head) != submitted["commit_sha"])
         checked = bool(head) and meta.get("checks_sha") == head
-        checks_state = meta.get("checks_state") if checked else None
+        checks_state = stored_state(meta.get("checks_state"), meta.get("checks_total"),
+                                    counted=link.id in counted) if checked else None
         differences = []
         if state == "unobserved":
             differences.append("never_observed")

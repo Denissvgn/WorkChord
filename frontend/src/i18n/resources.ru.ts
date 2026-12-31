@@ -8,6 +8,7 @@ import { planScheduleRussian } from './planSchedule';
 import { planApplyRussian } from './planApply.ru';
 import { planDaysRussian } from './planDays.ru';
 import { ownerApprovalRussian } from './ownerApproval.ru';
+import { deliveryProgressRussian } from './deliveryProgress.ru';
 import { deliveryDomainRussian, deliveryMergeHoldReasonsRussian, deliveryRefusalsRussian } from './deliveryRefusals.ru';
 import { planningInputRussian } from './planningInputMessages';
 import { paginationRU } from './pagination';
@@ -34,6 +35,7 @@ export const russianResources = {
             planSchedule: { ...planScheduleRussian, ...planApplyRussian },
             planDays: planDaysRussian,
             ownerApproval: ownerApprovalRussian,
+            deliveryProgress: deliveryProgressRussian,
             deliveryRefusals: deliveryRefusalsRussian,
             capacity: {
                 hourValue: '{{hours}} ч',
@@ -239,6 +241,8 @@ export const russianResources = {
                 "accept": "Принять",
                 "acceptAwaitingMerge": "Принять до слияния",
                 "heldAcceptance": "Принято, ждёт слияния",
+                "heldAwaitingClosure": "Принято, ждёт закрытия",
+                "heldMergeVerified": "Слияние {{pr}} подтверждено; осталось закрыть задачу.",
                 "heldBy_person": "Проверяющий принял именно отправленную поставку.",
                 "heldBy_operator": "Оператор принял именно отправленную поставку в обход независимой проверки. Причина: {{reason}}",
                 "heldBy_agent": "Назначенный агент-проверяющий принял именно отправленную поставку.",
@@ -1363,6 +1367,7 @@ export const russianResources = {
                 awaitingReview: 'Ждёт проверки',
                 inReview: 'На проверке',
                 acceptedAwaitingMerge: 'Принято, ждёт слияния',
+                acceptedAwaitingClosure: 'Принято, ждёт закрытия',
                 accepted: 'Принято',
                 reviewAssignmentStale: 'назначение устарело, назначьте проверку заново',
                 prerequisiteAcceptanceChanged_one: 'Приёмка предпосылки изменилась',
@@ -1981,6 +1986,7 @@ export const russianResources = {
                 flagLateStart: 'Начато позже плана.',
                 startedEarlier: 'Начато раньше этого графика; показано от левого края (начало {{date}}).',
                 flagAcceptedAwaitingMerge: 'Принято, ждёт слияния.',
+                flagAcceptedAwaitingClosure: 'Принято, ждёт закрытия.',
                 flagPrerequisiteAcceptanceChanged: 'Начато на предпосылке, приёмка которой изменилась: {{tasks}}.',
                 title: 'Гант',
                 description: 'Когда запланирована каждая задача, кто её несёт и что опаздывает. Изменения сохраняются только после применения.',

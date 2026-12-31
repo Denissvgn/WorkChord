@@ -49,6 +49,7 @@ import { Input } from '../components/common/Input';
 import { FullscreenWorkspace } from '../components/common/FullscreenWorkspace';
 import { QueryErrorState, QueryLoadingState } from '../components/feedback/QueryState';
 import { TaskList } from '../components/tasks/TaskList';
+import { DeliveryTimesBlock } from '../components/delivery/DeliveryTimesBlock';
 import type { SortKey, TaskMode } from '../components/tasks/TaskList';
 import { KanbanBoard } from '../components/tasks/KanbanBoard/KanbanBoard';
 import { GuardedTaskDrawer } from '../components/tasks/GuardedTaskDrawer';
@@ -956,6 +957,7 @@ const TasksPage = () => {
                                     'tasks-list-content',
                                     isFullScreen ? 'p-6' : 'px-4 pb-6',
                                 )}>
+                                    <DeliveryTimesBlock key={selectedIterationId} iterationId={selectedIterationId} />
                                     <TaskList
                                         scrollElement={listScrollBox}
                                         iterationId={selectedIterationId}

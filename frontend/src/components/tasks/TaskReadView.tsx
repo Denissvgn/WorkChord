@@ -24,6 +24,8 @@ import { formatDate, formatDateTime } from '../../utils/formatDate';
 import { pillToneClassName, STATE_TONE } from '../ui/tone';
 import { isEndedState, stateOf } from '../../utils/taskState';
 import { TaskStateChipBadge } from './taskRowParts';
+import { DeliveryToken } from '../delivery/DeliveryToken';
+import { TaskDeliverySection } from '../delivery/TaskDeliverySection';
 import { emptyTaskBrief } from './taskEditorContract';
 import { TaskBriefEditor } from './TaskBriefEditor';
 import { TaskWorkPanel } from './TaskWorkPanel';
@@ -249,6 +251,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                         {t(`statuses.${stateOf(task)}`)}
                     </span>
                     {delivery && <TaskStateChipBadge chip={{ kind: delivery }} />}
+                    <DeliveryToken task={task} wraps />
                     {stateOf(task) === 'superseded' && task.successor_task_id && (
                         <Button type="button" variant="ghost" size="sm" onClick={() => {
                             if (onOpenTask) { onOpenTask(task.successor_task_id as number); return; }
@@ -435,6 +438,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
 
             {part === 'work' && (
                 <section aria-label={t('taskView.partWork')} className="flex flex-col gap-5">
+                    <TaskDeliverySection task={task} />
                     <TaskWorkPanel key={`${task.id}:${task.version}`} task={task} draftKey={draftKey} disabled={editingBrief}
                         onEditBrief={startBriefEdit} onDirty={reportDirty.work} onPending={onPending} onReload={onReload}
                         offerDispatch={offerDispatch} onNavigate={onOpenTask}

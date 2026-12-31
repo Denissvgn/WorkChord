@@ -113,14 +113,20 @@ merge.
 
 Work without any pull request has no merge commit. Its span ends with an accepted
 deployment of exactly the submitted commit, and CI, merge and main checks stay
-missing. The task page can show another deployment than this read: it shows the
-newest one of the submitted or the merged commit.
+missing. The task page can show another state than this read: it follows the
+newest deployment of each environment, so a rollback or a failed redeployment shows
+there, while this span keeps ending at the first accepted deployment. See
+[review and delivery evidence](task-domain.md#review-and-delivery-evidence).
 
 ### What catch-up reads
 
 **Run catch-up** on a task (`agent_run_github_catch_up`) also reads the workflow
 runs and jobs of the pull request and of its merge commit, the author time of the
-first commit, and whether a recorded deployment contains the merge. This happens
+first commit, and whether a recorded deployment contains the merge. From the list of
+runs on the merge commit it keeps one verdict for the task page, and after all other
+reads it compares, for each environment that a release with the task deployed to,
+the newest deployed revision that is not compared yet. A revision that GitHub does
+not know is noted, so that the next catch-up compares the one before it. This happens
 only on a server with a GitHub token, which must be allowed to read Actions.
 
 - One catch-up sends at most 20 of these further requests and starts none later

@@ -1610,6 +1610,21 @@
       "DeliveryChecks": {
         "description": "Check runs GitHub reported for exactly the submitted commit.",
         "properties": {
+          "counts": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many of the listed runs ended which way, such as success, failure, cancelled, running or replaced; a replaced run is a cancelled or stale one that a newer run of the same check took over.",
+            "title": "Counts"
+          },
           "observed_at": {
             "anyOf": [
               {
@@ -1625,6 +1640,7 @@
           },
           "state": {
             "default": "unknown",
+            "description": "failure: at least one check failed, timed out, was cancelled or waits for an approval, also while others still run. pending: none failed and some still run. success: every listed run passed or was skipped, and one passed. none: no check ran.",
             "enum": [
               "unknown",
               "none",
@@ -1645,13 +1661,25 @@
               }
             ],
             "title": "Total"
+          },
+          "unfinished_long_ago": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True when checks still ran at that read and it is too old to say that they run now.",
+            "title": "Unfinished Long Ago"
           }
         },
         "title": "DeliveryChecks",
         "type": "object"
       },
       "DeliveryDeployment": {
-        "description": "The newest recorded deployment of exactly this delivery, from a release that holds the task.",
+        "description": "Where this delivery is deployed, from the recorded deployments of the project.\n\nAn environment is listed once a release that holds the task deployed there and some deployment there held the\ndelivery. ``state`` is deployed only when the worst of them is, and the fields beside it describe that one.",
         "properties": {
           "acceptance_decision": {
             "anyOf": [
@@ -1692,6 +1720,26 @@
             ],
             "title": "Environment"
           },
+          "environments": {
+            "description": "Worst first.",
+            "items": {
+              "$ref": "#/components/schemas/DeliveryEnvironment"
+            },
+            "title": "Environments",
+            "type": "array"
+          },
+          "own_not_compared": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A release that holds the task deployed a revision that is not compared yet, where nothing is listed.",
+            "title": "Own Not Compared"
+          },
           "release_id": {
             "anyOf": [
               {
@@ -1725,6 +1773,97 @@
           }
         },
         "title": "DeliveryDeployment",
+        "type": "object"
+      },
+      "DeliveryEnvironment": {
+        "description": "What the recorded deployments of one environment say about this delivery.",
+        "properties": {
+          "acceptance_decision": {
+            "description": "Of the deployment that decided the status.",
+            "enum": [
+              "accepted",
+              "blocked",
+              "not_run"
+            ],
+            "title": "Acceptance Decision",
+            "type": "string"
+          },
+          "deployed_at": {
+            "format": "date-time",
+            "title": "Deployed At",
+            "type": "string"
+          },
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "later_not_compared": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "deployed, although a later accepted deployment of a new revision is not compared yet.",
+            "title": "Later Not Compared"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "earlier_revision",
+                  "attempt_not_compared",
+                  "attempt_after_not_compared",
+                  "not_compared"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the status is unknown; GitHub catch-up compares the deployed revision.",
+            "title": "Reason"
+          },
+          "release_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Id"
+          },
+          "source_revision": {
+            "title": "Source Revision",
+            "type": "string"
+          },
+          "status": {
+            "description": "deployed: an accepted deployment holds the work. failed and not_verified: the deployment with the work was blocked, or had no acceptance run. rolled_back: an earlier revision is deployed again; replaced: another revision without the merge. unknown: see reason.",
+            "enum": [
+              "failed",
+              "rolled_back",
+              "replaced",
+              "not_verified",
+              "unknown",
+              "deployed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "environment",
+          "status",
+          "acceptance_decision",
+          "source_revision",
+          "deployed_at"
+        ],
+        "title": "DeliveryEnvironment",
         "type": "object"
       },
       "DeliveryEvidence": {
@@ -1765,6 +1904,29 @@
             ],
             "title": "Next Owner",
             "type": "string"
+          },
+          "other_pull_requests": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Linked pull requests besides the submitted one; they are not shown.",
+            "title": "Other Pull Requests"
+          },
+          "post_merge_checks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryPostMergeChecks"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present once the merge is verified."
           },
           "review": {
             "$ref": "#/components/schemas/DeliveryReview"
@@ -1981,6 +2143,69 @@
           "review_delay"
         ],
         "title": "DeliveryMetricsResponse",
+        "type": "object"
+      },
+      "DeliveryPostMergeChecks": {
+        "description": "The checks GitHub ran on the merge commit on the target branch, as catch-up last listed their runs.",
+        "properties": {
+          "counts": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many of the listed runs ended which way, such as success, failure, cancelled, running or replaced; a replaced run is a cancelled or stale one that a newer run of the same check took over.",
+            "title": "Counts"
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When these runs were listed.",
+            "title": "Observed At"
+          },
+          "state": {
+            "description": "not_read: nothing was read for this merge commit. unknown: it was read without a result, or the latest read of the pull request failed. The other values are those of checks.",
+            "enum": [
+              "not_read",
+              "unknown",
+              "none",
+              "pending",
+              "success",
+              "failure"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "unfinished_long_ago": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True when checks still ran at that read and it is too old to say that they run now.",
+            "title": "Unfinished Long Ago"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "DeliveryPostMergeChecks",
         "type": "object"
       },
       "DeliveryQueueItem": {

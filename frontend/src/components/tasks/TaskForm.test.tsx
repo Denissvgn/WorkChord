@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { TaskForm } from './TaskForm';
-import { changeAppLanguage } from '../../i18n/i18n';
+import i18n, { changeAppLanguage } from '../../i18n/i18n';
 import { emptyTaskBrief } from './taskEditorContract';
 import type { WorkTemplate } from '../../types/template';
 import type { Task } from '../../types/task';
@@ -266,4 +266,24 @@ describe('the readiness badge of the edit form', () => {
         expect((await screen.findAllByText('Awaiting review')).length).toBeGreaterThan(0);
         expect(screen.queryByText(/Work is accepted/)).not.toBeInTheDocument();
     });
+});
+
+describe('accepted work in the full editor', () => {
+    const WAITS = 'Work is accepted and waits only for its delivery merge';
+    beforeEach(() => { api.get.mockReset(); api.get.mockResolvedValue({ data: [] }); });
+
+    it.each([['open', 'Accepted, awaiting merge', true], ['merged', 'Accepted, awaiting closure', false]] as const)(
+        'reads with the merge %s as %s, in its status line and readiness badge', async (merge, words, saysItWaitsForMerge) => {
+            const task = { id: 5, iteration_id: null, project_id: 1, title: 'Import holidays', status: 'resolved', priority: 2, version: 1,
+                effort_days: 1, effort_hours: 8, dependencies: [], children: [], tags: ['agent'], external_links: [], request_count: 0, sort_order: 0,
+                accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('approved', { merge: { state: merge } }),
+                agent_readiness: { is_ready: false, stage: 'waiting_on_merge', stage_reason: WAITS, blockers: [], warnings: [], criteria: [] },
+            } as unknown as Task;
+            renderWithProviders(<TaskForm initialData={task} iterationId={null} parentProjectId={1} onSuccess={vi.fn()} onCancel={vi.fn()} />);
+            // The badge of the editor is an open panel; the status line repeats the state.
+            const panel = (await screen.findByText(i18n.t('surfaces.taskReadiness.explanation'))).closest('section')!;
+            expect(panel).toHaveTextContent(words);
+            expect(screen.getAllByRole('status').some(status => status.textContent === words)).toBe(true);
+            expect(screen.queryByText(WAITS) !== null).toBe(saysItWaitsForMerge);
+        });
 });

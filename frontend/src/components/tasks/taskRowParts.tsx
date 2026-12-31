@@ -21,6 +21,7 @@ const chipClassName: Record<TaskStateChip['kind'], string> = {
     awaitingReview: 'bg-surface-subtle text-content-secondary',
     inReview: 'bg-action-muted text-action',
     acceptedAwaitingMerge: 'bg-feedback-success-muted text-feedback-success-foreground',
+    acceptedAwaitingClosure: 'bg-feedback-success-muted text-feedback-success-foreground',
     accepted: 'bg-feedback-success-muted text-feedback-success-foreground',
     prerequisiteAcceptanceChanged: 'bg-feedback-warning-muted text-feedback-warning-foreground',
 };

@@ -34,12 +34,11 @@ from app.schemas.delivery_time import (
 )
 from app.services import delivery_time as times
 from app.services.delivery_evidence import delivery_evidence, has_delivery_state
-from app.services.delivery_time import Current, Entry, Unread, parse_time
+from app.services.delivery_time import STAGES_RECORDED, Compared, Current, Entry, Unread, parse_time
 from app.services.external_link_service import current_link_observation
 from app.utils.github_links import commit_url_sha, full_commit_sha, pull_request_key
 from app.utils.time import as_utc, utc_now
 
-STAGES_RECORDED = "delivery.stages_recorded"
 MAX_RECORDS = 20_000
 MAX_TASK_REPORT_ENTRIES = 2_000
 CLOCK_ALLOWANCE = timedelta(minutes=5)
@@ -87,7 +86,7 @@ class Recorded:
     report_entries: int = 0
     answers: dict[int, dict[str, Any]] = field(default_factory=dict)
     commits: dict[str, dict[str, Any]] = field(default_factory=dict)
-    contains: dict[tuple[int, str], bool] = field(default_factory=dict)
+    compared: Compared = field(default_factory=Compared)
     unread: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
     # Per pull request, the workflow runs whose own read failed last and that are not stored since, each with
     # its turn among all of them.
@@ -102,13 +101,16 @@ class Recorded:
         read_at = payload.get("read_at") or ""
         self.answers = times.newest_answers([*self.answers.values(), *payload.get("runs", [])])
         self.commits = times.newest_answers([*self.commits.values(), *payload.get("commits", [])], key="pull_request")
-        for item in payload.get("contains", []):
-            self.contains[(item["deployment_id"], item["merge_commit"])] = item["contained"]
+        self.compared.add(payload)
         for key in payload.get("covered", []):
             if (read_at, event.id) > self.covered_at.get(key, ("", 0)):
                 self.covered_at[key] = (read_at, event.id)
                 self.unread[key] = [item for item in payload.get("unread", []) if item["pull_request"] == key]
                 self.failed_runs[key] = payload.get("failed_runs", {}).get(key, [])
+
+    @property
+    def contains(self) -> dict[tuple[int, str], bool]:
+        return self.compared.contains
 
     def _add_report(self, event, payload) -> None:
         party = _party(event, payload)
@@ -315,17 +317,24 @@ class DeliveryTimeService:
                    if (held := known.commits.get(item["pull_request"])) is None or _without_read(item) != _without_read(held)]
         contains = [item for item in facts["contains"]
                     if known.contains.get((item["deployment_id"], item["merge_commit"])) is None]
+        # A verdict of checks that still run is stored again at every read, so that its age is known.
+        verdicts = [item for item in facts.get("post_merge", [])
+                    if (held := known.compared.post_merge.get(item["pull_request"])) is None
+                    or times.answer_rank(item) > times.answer_rank(held)
+                    and (item["state"] == "pending" or _without_read(item) != _without_read(held))]
+        not_found = [item for item in facts.get("not_found", [])
+                     if (item["merge_commit"], item["revision"]) not in known.compared.not_found]
         failed_runs = facts.get("failed_runs", {})
         changed = any(known.unread.get(key, []) != [item for item in facts["unread"] if item["pull_request"] == key]
                       or known.failed_runs.get(key, []) != failed_runs.get(key, []) for key in facts["covered"])
-        if not (runs or commits or contains or changed):
+        if not (runs or commits or contains or verdicts or not_found or changed):
             return
         from app.services.task_service import TaskService
         await TaskService(self.db).record_task_event(task_id, STAGES_RECORDED, {
-            "origin": "github", "count": len(runs) + len(commits) + len(contains), "voided": 0,
-            "read_at": facts["read_at"], "covered": facts["covered"], "unread": facts["unread"],
-            "failed_runs": failed_runs,
-            "runs": runs, "commits": commits, "contains": contains}, actor_type="github")
+            "origin": "github", "count": len(runs) + len(commits) + len(contains) + len(verdicts) + len(not_found),
+            "voided": 0, "read_at": facts["read_at"], "covered": facts["covered"], "unread": facts["unread"],
+            "failed_runs": failed_runs, "runs": runs, "commits": commits, "contains": contains,
+            "post_merge": verdicts, "not_found": not_found}, actor_type="github")
 
     # Reading
 

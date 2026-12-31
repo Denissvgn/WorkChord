@@ -1,6 +1,6 @@
 import { ButtonLink } from '../common/ButtonLink';
 import { useListedDelivery } from '../tasks/useTaskDeliveryFacts';
-import { deliveryStateOf } from '../../features/deliveryState';
+import { DELIVERY_STATE_LABEL_KEY, deliveryStateOf, isAcceptedAwaiting } from '../../features/deliveryState';
 import { TaskAssigneeDisplay } from '../tasks/TaskAssigneeDisplay';
 import { Select } from '../../components/common/Select';
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- The native scroll region is focusable for keyboard scrolling and supports optional pointer panning. */
@@ -569,12 +569,15 @@ export const GanttChart = ({
 
     const listed = useListedDelivery(tasks, { iterationId, rowsNameHeld: true });
     // A Gantt row carries no review evidence, so only the list's can mark it.
-    const awaitsMerge = (task: GanttTask) => deliveryStateOf({ ...task, delivery_evidence: listed(task).row?.delivery_evidence }) === 'acceptedAwaitingMerge';
+    const awaitingPass = (task: GanttTask) => {
+        const state = deliveryStateOf({ ...task, delivery_evidence: listed(task).row?.delivery_evidence });
+        return isAcceptedAwaiting(state) ? state : null;
+    };
     const changedPrerequisites = (task: GanttTask) => task.prerequisite_acceptance_flags ?? [];
     const taskTimingFlags = (task: GanttTask) => [
         task.is_overdue ? t('gantt.flagOverdue') : null,
         task.is_delayed ? t('gantt.flagLateStart') : null,
-        awaitsMerge(task) ? t('gantt.flagAcceptedAwaitingMerge') : null,
+        awaitingPass(task) && t(awaitingPass(task) === 'acceptedAwaitingClosure' ? 'gantt.flagAcceptedAwaitingClosure' : 'gantt.flagAcceptedAwaitingMerge'),
         changedPrerequisites(task).length > 0 ? t('gantt.flagPrerequisiteAcceptanceChanged', {
             tasks: changedPrerequisites(task).map(flag => `#${flag.task_id} ${flag.title}`).join(', '),
         }) : null,
@@ -1302,10 +1305,10 @@ export const GanttChart = ({
                                         >
                                             {t('surfaces.ganttChart.priority', { priority: task.priority })}
                                         </span>
-                                        {awaitsMerge(task) && (
+                                        {awaitingPass(task) && (
                                             <span data-gantt-accepted-awaiting-merge={task.id}
                                                 className="shrink-0 truncate rounded bg-feedback-success-muted px-1 text-feedback-success-foreground">
-                                                {t('taskList.acceptedAwaitingMerge')}
+                                                {t(DELIVERY_STATE_LABEL_KEY[awaitingPass(task)!])}
                                             </span>
                                         )}
                                         {changedPrerequisites(task).length > 0 && (

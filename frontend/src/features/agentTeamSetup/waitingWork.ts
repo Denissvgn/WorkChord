@@ -1,7 +1,7 @@
 import type { AgentActorRosterItem, AgentAssignmentReadItem, AgentTeamMemberStatus, AgentTeamRole, AgentTeamStatus } from '../../types/agent';
 import type { Task } from '../../types/task';
 import { isEndedState, stateOf } from '../../utils/taskState';
-import { deliveryStateOf, reviewUnknown } from '../deliveryState';
+import { deliveryStateOf, isAcceptedAwaiting, reviewUnknown } from '../deliveryState';
 import { memberConnection, runtimeOfReference, type AgentRuntime, type MemberConnectionState } from './connectAgent';
 
 /**
@@ -55,7 +55,7 @@ export const liveAssignment = (rows: AgentAssignmentReadItem[], purpose: 'execut
 export const mayWaitForAgent = (task: Task, agentAssignee: boolean) => {
     const state = stateOf(task);
     if (task.status === 'closed' || isEndedState(state) || state === 'postponed' || task.is_composite
-        || deliveryStateOf(task) === 'acceptedAwaitingMerge'
+        || isAcceptedAwaiting(deliveryStateOf(task))
         || (task.status === 'resolved' && task.accepted_awaiting_merge && reviewUnknown(task))
         || task.blocked_reason || task.effective_is_deferred) return false;
     if (task.status === 'resolved') return agentAssignee || Boolean(task.brief?.routing?.reviewer?.profile_id);

@@ -6,6 +6,7 @@ import { planWorkEnglish } from './planWork';
 import { planScheduleEnglish } from './planSchedule';
 import { planDaysEnglish } from './planDays.en';
 import { ownerApprovalEnglish } from './ownerApproval.en';
+import { deliveryProgressEnglish } from './deliveryProgress.en';
 import { deliveryRefusalsEnglish } from './deliveryRefusals.en';
 import { planningInputEnglish } from './planningInputMessages';
 import { paginationEN } from './pagination';
@@ -32,6 +33,7 @@ export const englishResources = {
             planSchedule: planScheduleEnglish,
             planDays: planDaysEnglish,
             ownerApproval: ownerApprovalEnglish,
+            deliveryProgress: deliveryProgressEnglish,
             deliveryRefusals: deliveryRefusalsEnglish,
             capacity: {
                 hourValue: '{{hours}} h',
@@ -228,6 +230,8 @@ export const englishResources = {
                 "acceptAwaitingMerge": "Accept, awaiting merge",
                 "acceptHoldsForMerge": "The merge of {{pr}} is not verified yet. Accepting records accepted, awaiting merge: the task stays Implemented and closes only after WorkChord verifies that merge. Work that depends on it starts after that.",
                 "heldAcceptance": "Accepted, awaiting merge",
+                "heldAwaitingClosure": "Accepted, awaiting closure",
+                "heldMergeVerified": "The merge of {{pr}} is verified; only closing the task is left.",
                 "heldBy_person": "A reviewer accepted the exact submitted delivery.",
                 "heldBy_operator": "An operator accepted the exact submitted delivery with the review override. Reason: {{reason}}",
                 "heldBy_agent": "The assigned agent verifier accepted the exact submitted delivery.",
@@ -1504,6 +1508,7 @@ export const englishResources = {
                 awaitingReview: 'Awaiting review',
                 inReview: 'In review',
                 acceptedAwaitingMerge: 'Accepted, awaiting merge',
+                acceptedAwaitingClosure: 'Accepted, awaiting closure',
                 accepted: 'Accepted',
                 reviewAssignmentStale: 'assignment out of date, assign the review again',
                 prerequisiteAcceptanceChanged_one: 'Prerequisite acceptance changed',
@@ -2162,6 +2167,7 @@ export const englishResources = {
                 flagLateStart: 'Started late.',
                 startedEarlier: 'Started before this chart; shown from its left edge (began {{date}}).',
                 flagAcceptedAwaitingMerge: 'Accepted, awaiting merge.',
+                flagAcceptedAwaitingClosure: 'Accepted, awaiting closure.',
                 flagPrerequisiteAcceptanceChanged: 'Started on a prerequisite whose acceptance changed: {{tasks}}.',
                 title: 'Gantt',
                 description: 'When each task is planned, who carries it, and what is late. Changes are saved only when you apply them.',

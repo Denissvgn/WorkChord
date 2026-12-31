@@ -39,6 +39,8 @@ export interface TaskRowProps {
     statusLocked?: boolean;
     priority?: number | null;
     chip?: TaskStateChip | null;
+    /** Where submitted work stands on its way to deployment: under the title, or the last line of a narrow row. */
+    delivery?: ReactNode;
     /** Secondary text after the title, such as the project and iteration. */
     meta?: ReactNode;
     /** Why the row needs attention, one short line per reason, shown beside the title from 768 px. */
@@ -95,7 +97,7 @@ export interface TaskRowProps {
  * controls in the page follows what is seen at either width.
  */
 export const TaskRow = ({
-    id, title, titleText, status, state: shownState, successor, statusLocked = false, priority, chip, meta, reasons, assignee, assigneeOptions, onAssign, effort,
+    id, title, titleText, status, state: shownState, successor, statusLocked = false, priority, chip, delivery, meta, reasons, assignee, assigneeOptions, onAssign, effort,
     level = 0, lead, handle, revealed = false, onOpen, onStatusChange, menuItems, selected = false, onToggleSelect, selectDisabledReason, dispatch, reviewer,
     overdue = false, deferred = false, readOnlyReason, className,
 }: TaskRowProps) => {
@@ -123,6 +125,10 @@ export const TaskRow = ({
     const options = assignee && assignee.id !== undefined && !assigneeOptions?.some(option => option.id === assignee.id)
         ? [{ id: assignee.id, name: assignee.name }, ...(assigneeOptions ?? [])]
         : assigneeOptions ?? [];
+
+    const titleWithDelivery = (button: ReactNode) => (narrow || !delivery ? button : (
+        <span className="flex min-w-0 flex-1 flex-col items-start justify-center">{button}{delivery}</span>
+    ));
 
     const parts = {
         // The slot keeps its width for rows that cannot be selected, so the columns line up.
@@ -190,7 +196,7 @@ export const TaskRow = ({
                 P{priority}
             </span>
         ),
-        title: (
+        title: titleWithDelivery((
             <Button
                 data-page-chrome-control="button"
                 type="button"
@@ -199,14 +205,14 @@ export const TaskRow = ({
                 className={clsx(
                     'min-w-0 text-left font-medium hover:text-action hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
                     // With very large text the controls leave too little beside them: the title takes a whole line then.
-                    narrow ? 'min-h-[44px] grow basis-[7em] py-0.5' : 'flex-1 truncate',
+                    narrow ? 'min-h-[44px] grow basis-[7em] py-0.5' : delivery ? 'max-w-full truncate leading-5' : 'flex-1 truncate',
                     (status === 'closed' || isEndedState(state)) && 'text-content-secondary line-through',
                 )}
                 variant="plain">
                 {/* Two lines of words; the whole title stays the button's name and opens with the task. */}
                 {narrow ? <span data-title-text="" className="line-clamp-2 wrap-anywhere">{titleText ?? title}</span> : titleText ?? title}
             </Button>
-        ),
+        )),
         // Ends the first line of a narrow row.
         lineBreak: <span aria-hidden="true" className="h-0 w-full" />,
         state: stopped && <span data-task-state={state} className={clsx(narrow ? 'min-w-0 wrap-anywhere' : 'shrink-0', 'rounded-full px-2 py-0.5 text-xs font-semibold', pillToneClassName[STATE_TONE[state]])}>{statusName}</span>,
@@ -290,9 +296,10 @@ export const TaskRow = ({
             {grouped.map(part => <Fragment key={part}>{parts[part]}</Fragment>)}
         </span>
     );
-    const all = { ...parts, details };
+    // A narrow row ends with the delivery line, on one line across the row; a one-line row has it under the title.
+    const all = { ...parts, details, deliveryLine: delivery && <span className="-mt-1.5 w-full min-w-0 pb-1 pl-2">{delivery}</span> };
     const order: (keyof typeof all)[] = narrow
-        ? ['select', 'lead', 'title', 'lineBreak', 'status', 'details', 'handle', 'menu']
+        ? ['select', 'lead', 'title', 'lineBreak', 'status', 'details', 'handle', 'menu', 'deliveryLine']
         : ['select', 'corner', 'handle', 'lead', 'status', 'priority', 'title', 'details', 'menu'];
 
     return (
