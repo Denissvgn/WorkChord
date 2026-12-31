@@ -481,7 +481,7 @@ def pytest_runtest_teardown(item: pytest.Item) -> Iterator[None]:
 
 
 def pytest_collection_finish() -> None:
-    garbage.set_application_aside()
+    garbage.collect()
 
 
 def pytest_runtest_logfinish() -> None:

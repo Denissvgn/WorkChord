@@ -31,3 +31,12 @@ def test_a_collection_waits_until_enough_has_piled_up():
     _pile_up()
     garbage.collect_between_tests()
     assert gc.get_count()[2] == 0
+
+
+def test_what_is_alive_between_tests_is_not_looked_at_again():
+    alive = ["kept by a test"]
+    assert any(item is alive for item in gc.get_objects())
+    _pile_up()
+    garbage.collect_between_tests()
+    # Python lists the objects that its collections look at.
+    assert not any(item is alive for item in gc.get_objects())
